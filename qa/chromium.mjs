@@ -1,11 +1,14 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 const server=spawn('python3',['-m','http.server','4173','--bind','127.0.0.1'],{stdio:'ignore'});
 const url='http://127.0.0.1:4173/';
 let browser;
 const failures=[];
+const require=createRequire(import.meta.url);
+const axePath=require.resolve('axe-core/axe.min.js');
 try {
  for(let i=0;i<50;i++){try{if((await fetch(url)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
  await mkdir('qa-artifacts',{recursive:true});
@@ -34,6 +37,17 @@ try {
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#docDownload').click()]);
     assert.match(await readFile(await download.path(),'utf8'),/Cajito synthetic QA fixture/);
     assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'),theme==='light'?'true':'false');
+    await page.addScriptTag({path:axePath});
+    const audit=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
+    await writeFile('qa-artifacts/axe-'+name+'-'+theme+'.json',JSON.stringify(audit,null,2));
+    assert.equal(audit.violations.length,0,audit.violations.map(v=>v.id).join(', '));
+    for(const [hash,panel] of [['split','split'],['merge','merge'],['speech','speech'],['video','video'],['convertir','document']]){
+      await page.evaluate(h=>location.hash=h,hash);
+      await page.locator('#panel-'+panel).waitFor({state:'visible'});
+    }
+    await page.locator('#docFile').setInputFiles({name:'invalid.bin',mimeType:'application/octet-stream',buffer:Buffer.from('invalid')});
+    await page.locator('#docStatus').filter({hasText:'Formato no compatible'}).waitFor();
+    assert.equal(await page.locator('#docConvert').isDisabled(),true);
     assert.deepEqual(errors,[]);
     console.log('PASS',name,theme);
    }catch(e){failures.push(name+' '+theme+': '+e.message);await page.screenshot({path:'qa-artifacts/'+name+'-'+theme+'-failure.png',fullPage:true}).catch(()=>{});}
