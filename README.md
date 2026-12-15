@@ -1,6 +1,11 @@
-# Bajamegas
+# Cajito
 
-Compresor de videos gratuito que procesa los archivos en el navegador, sin subirlos a un servidor.
+*Todo lo que necesitás, en un solo lugar.*
+
+Antes Bajamegas. El cambio de marca no modifica el funcionamiento ni el enlace actual.
+
+
+Caja de herramientas digitales: compresión de video, conversión de documentos, utilidades PDF, OCR y transcripción. El procesamiento local depende de la herramienta; las integraciones externas se identifican por separado.
 
 ## Uso
 
