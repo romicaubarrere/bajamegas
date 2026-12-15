@@ -66,6 +66,39 @@ try {
       await page.locator('#docAdvanced summary').click();await page.locator('#docScan').check();
       await page.locator('#docScanOptions').waitFor({state:'visible'});
       console.log('PASS OCR options (not recognition)');
+      // Exercise real engines independently so one failure does not hide the others.
+      for (const [label,check] of [
+        ['OCR recognition',async()=>{
+          const bytes=await page.evaluate(async()=>{
+            const {PDFDocument}=await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+            const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=450;
+            const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,450);ctx.fillStyle='black';ctx.font='72px Arial';ctx.fillText('HELLO WORLD',100,210);
+            const d=await PDFDocument.create();const image=await d.embedPng(canvas.toDataURL('image/png'));d.addPage([700,225]).drawImage(image,{x:0,y:0,width:700,height:225});return Array.from(await d.save());
+          });
+          await page.locator('#docFile').setInputFiles({name:'scan.pdf',mimeType:'application/pdf',buffer:Buffer.from(bytes)});
+          await page.locator('#docAdvanced').evaluate(el=>el.open=true);
+          await page.locator('#docScan').check();await page.locator('#docLanguage').selectOption('eng');await page.locator('#docForceOCR').check();await page.locator('#docFormat').selectOption('txt');
+          await page.locator('#docConvert').click();await page.locator('#docDownload').waitFor({timeout:120000});
+          const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#docDownload').click()]);
+          assert.match(await readFile(await d.path(),'utf8'),/hello\s+world/i);
+        }],
+        ['speech recognition',async()=>{
+          const result=await new Promise((resolve,reject)=>{const p=spawn('espeak-ng',['-v','en-us','-s','135','-w','qa-artifacts/synthetic-voice.wav','Hello world. This is a test.']);p.on('error',reject);p.on('exit',code=>code===0?resolve():reject(Error('espeak exit '+code)));});
+          await page.evaluate(()=>location.hash='speech');await page.locator('#panel-speech').waitFor({state:'visible'});
+          await page.locator('#speechFile').setInputFiles('qa-artifacts/synthetic-voice.wav');await page.locator('#speechLanguage').selectOption('english');await page.locator('#speechGo').click();
+          await page.locator('#speechResult').waitFor({timeout:180000});assert.match(await page.locator('#speechText').inputValue(),/hello|world|test/i);
+        }],
+        ['video compression',async()=>{
+          const bytes=await page.evaluate(async()=>{
+            const c=document.createElement('canvas');c.width=320;c.height=240;const ctx=c.getContext('2d');const stream=c.captureStream(15);const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});const chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);
+            const done=new Promise(resolve=>recorder.onstop=resolve);recorder.start();let frame=0;const timer=setInterval(()=>{ctx.fillStyle=frame++%2?'#315c43':'#e6d9ae';ctx.fillRect(0,0,320,240);ctx.fillStyle='black';ctx.fillText('QA '+frame,20,40);},65);await new Promise(r=>setTimeout(r,2200));recorder.stop();await done;clearInterval(timer);stream.getTracks().forEach(t=>t.stop());return Array.from(new Uint8Array(await new Blob(chunks,{type:'video/webm'}).arrayBuffer()));
+          });
+          await page.evaluate(()=>location.hash='video');await page.locator('#panel-video').waitFor({state:'visible'});
+          await page.locator('#file').setInputFiles({name:'fixture.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});await page.locator('#setup').waitFor({timeout:30000});await page.locator('#target').fill('0.5');await page.locator('#go').click();await page.locator('#done').waitFor({timeout:90000});
+          const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);assert.ok((await readFile(await d.path())).length>0);
+        }]
+      ]){try{await check();console.log('PASS real '+label);}catch(e){failures.push(label+': '+e.message);await page.screenshot({path:'qa-artifacts/'+label.replaceAll(' ','-')+'-failure.png'}).catch(()=>{});await page.reload({waitUntil:'domcontentloaded'});}}
+
     }
     assert.deepEqual(errors,[]);
     console.log('PASS',name,theme);
