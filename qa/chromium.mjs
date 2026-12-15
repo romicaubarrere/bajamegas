@@ -48,6 +48,25 @@ try {
     await page.locator('#docFile').setInputFiles({name:'invalid.bin',mimeType:'application/octet-stream',buffer:Buffer.from('invalid')});
     await page.locator('#docStatus').filter({hasText:'Formato no compatible'}).waitFor();
     assert.equal(await page.locator('#docConvert').isDisabled(),true);
+    if(name==='desktop'&&theme==='light'){
+      const fixture=await page.evaluate(async()=>{const p=await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');const d=await p.PDFDocument.create();d.addPage().drawText('Synthetic QA');d.addPage();return Array.from(await d.save());});
+      await page.evaluate(()=>location.hash='split');
+      await page.locator('#splitFile').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from(fixture)});
+      await page.locator('#splitSize').fill('1');await page.locator('#splitGo').click();
+      await page.locator('#splitResults button').filter({hasText:'Descargar parte 2'}).waitFor({timeout:30000});
+      const [pdf]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Descargar parte 1',exact:true}).click()]);
+      assert.match((await readFile(await pdf.path())).subarray(0,5).toString(),/^%PDF-/);
+      console.log('PASS synthetic PDF split');
+      await page.evaluate(()=>location.hash='speech');
+      const wav=Buffer.alloc(44+16000*2);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
+      await page.locator('#speechFile').setInputFiles({name:'silence.wav',mimeType:'audio/wav',buffer:wav});
+      assert.equal(await page.locator('#speechGo').isEnabled(),true);
+      console.log('PASS synthetic audio selection (not transcription)');
+      await page.evaluate(()=>location.hash='convertir');
+      await page.locator('#docAdvanced summary').click();await page.locator('#docScan').check();
+      await page.locator('#docScanOptions').waitFor({state:'visible'});
+      console.log('PASS OCR options (not recognition)');
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS',name,theme);
    }catch(e){failures.push(name+' '+theme+': '+e.message);await page.screenshot({path:'qa-artifacts/'+name+'-'+theme+'-failure.png',fullPage:true}).catch(()=>{});}
