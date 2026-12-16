@@ -1,5 +1,5 @@
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
-const expected = {'jszip':'3.10.1','pdfjs-dist':'4.10.38','pdfmake':'0.2.20','tesseract.js':'6.0.1','tesseract.js-core':'6.0.0','@xenova/transformers':'2.17.2','pdf-lib':'1.17.1'};
+const expected = {'jszip':'3.10.1','pdfjs-dist':'4.10.38','pdfmake':'0.2.20','tesseract.js':'6.0.1','tesseract.js-core':'6.0.0','@huggingface/transformers':'4.3.2','pdf-lib':'1.17.1'};
 const actual = {};
 for (const file of await readdir('.')) {
   if (!/\.(js|html)$/.test(file)) continue;
