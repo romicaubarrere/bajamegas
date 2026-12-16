@@ -1,6 +1,7 @@
 <!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Bajamegas | Convertí, transcribí y organizá tus archivos</title>
-<meta name="description" content="Convertí documentos, transcribí audio y video, editá y comprimí PDF. Todo en tu navegador.">
+<title>Cajito | Convertí, transcribí y organizá tus archivos</title>
+<link rel="icon" type="image/svg+xml" href="./cajito.svg">
+<meta name="description" content="Cajito: herramientas para convertir documentos, transcribir audio y video, editar PDF y comprimir archivos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -136,9 +137,9 @@ input[type="number"] { width: 6.5em; }
 a.btn {text-decoration:none;}
 </style>
 
-<link rel="stylesheet" href="./ux.css?v=usability-1"><script>try{const t=localStorage.getItem("bajamegas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}</script></head><body>
+<link rel="stylesheet" href="./ux.css?v=cajito-1"><script>try{const t=localStorage.getItem("bajamegas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}</script></head><body>
 <main class="wrap">
-  <header class="app-header"><h1>Bajamegas<span class="unit">MB↓</span></h1><button id="themeToggle" class="btn theme-toggle" type="button" aria-pressed="false">Tema oscuro</button></header>
+  <header class="app-header"><h1 class="cajito-brand"><img src="./cajito.svg" alt="" width="44" height="44"> <span>Cajito<span class="unit">.</span></span></h1><button id="themeToggle" class="btn theme-toggle" type="button" aria-pressed="false">Tema oscuro</button></header>
   <nav class="tool-navigation" aria-label="Herramientas"><button id="openSearch" class="tool-switch" aria-haspopup="dialog" aria-controls="toolDialog"><span class="switch-icon" aria-hidden="true">▦</span><span>Herramientas</span><span class="switch-hint">Cambiar herramienta</span><span aria-hidden="true">⌄</span></button></nav>
   <div hidden aria-hidden="true"><button id="tab-document" type="button" tabindex="-1" aria-controls="panel-document"></button><button id="tab-merge" type="button" tabindex="-1" aria-controls="panel-merge"></button><button id="tab-split" type="button" tabindex="-1" aria-controls="panel-split"></button><button id="tab-edit" type="button" tabindex="-1" aria-controls="panel-edit"></button><button id="tab-compress" type="button" tabindex="-1" aria-controls="panel-compress"></button><button id="tab-images" type="button" tabindex="-1" aria-controls="panel-images"></button><button id="tab-raster" type="button" tabindex="-1" aria-controls="panel-raster"></button><button id="tab-speech" type="button" tabindex="-1" aria-controls="panel-speech"></button><button id="tab-video" type="button" tabindex="-1" aria-controls="panel-video"></button><button id="tab-kobo" type="button" tabindex="-1" aria-controls="enviar-kobo"></button></div><div class="work-area">  <div id="panel-video" role="region" aria-labelledby="title-video" class="stack workspace" hidden><h2 id="title-video">Comprimí tu video</h2>
 
@@ -319,7 +320,7 @@ a.btn {text-decoration:none;}
     </ol>
     <p class="note">No cierres el navegador del Kobo ni generes otro código hasta terminar. Si no aparece el libro, comprobá que ambos dispositivos tengan internet, que el código coincida y que el archivo sea EPUB. Si venció la sesión, generá un código nuevo y repetí el envío.</p>
     <p class="note">En iPhone, revisá <strong>Archivos → Descargas</strong> (puede estar en iCloud Drive o En mi iPhone). En Android, revisá <strong>Archivos → Descargas</strong>. El envío descarga una copia en el Kobo; no es una sincronización de la nube de Kobo.</p>
-    <p class="warn">La conversión de Bajamegas ocurre en tu navegador. <strong>Enviar con BookDrop es un paso aparte:</strong> subís el EPUB a su servidor temporalmente; según el servicio, se elimina unos minutos después de cerrar el navegador del lector o generar otro código. Es un servicio independiente de Kobo.</p>
+    <p class="warn">La conversión de Cajito ocurre en tu navegador. <strong>Enviar con BookDrop es un paso aparte:</strong> subís el EPUB a su servidor temporalmente; según el servicio, se elimina unos minutos después de cerrar el navegador del lector o generar otro código. Es un servicio independiente de Kobo.</p>
     <p class="note">Podés guardar esta sección y BookDrop en favoritos para la próxima vez.</p>
     <details><summary>Fuentes y ayuda</summary><p><a href="https://bookdrop.cc/" target="_blank" rel="noopener noreferrer">Instrucciones de BookDrop</a> · <a href="https://help.kobo.com/hc/es/articles/360017763733-Sobre-las-funciones-beta" target="_blank" rel="noopener noreferrer">Navegador del Kobo y funciones beta</a></p></details>
   </section>

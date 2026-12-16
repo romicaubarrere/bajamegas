@@ -4,3 +4,10 @@ dialog{box-sizing:border-box;width:min(640px,calc(100% - 24px));max-height:90dvh
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .tool-navigation{position:sticky;top:0;z-index:4;padding-block:6px;background:var(--bg)}.workspace{scroll-margin-top:72px}
+
+/* Cajito brand: retain existing layout and theme preference. */
+:root{--accent:#3f6046;--accent-soft:#e5eddf}
+:root[data-theme=dark]{--accent:#a8bf91;--accent-ink:#17201d;--accent-soft:#293b2e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#a8bf91;--accent-ink:#17201d;--accent-soft:#293b2e}}
+.cajito-brand{display:flex;align-items:center;gap:10px;min-width:0;color:var(--fg)}.cajito-brand img{flex:none;width:44px;height:44px}.cajito-brand .unit{font-size:inherit;vertical-align:baseline;margin:0;font-family:inherit}
+@media(max-width:380px){.app-header{gap:8px}.cajito-brand{gap:6px;font-size:1.65rem}.cajito-brand img{width:34px;height:34px}.theme-toggle{padding-inline:10px}}
