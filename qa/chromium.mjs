@@ -42,7 +42,7 @@ try {
     assert.match(await readFile(await download.path(),'utf8'),/Cajito synthetic QA fixture/);
     assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'),theme==='light'?'true':'false');
     await page.evaluate(await readFile(axePath,'utf8'));
-    const audit=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
+    const audit=await page.evaluate(()=>window.axe.run({preload:false,runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
     await writeFile('qa-artifacts/axe-'+name+'-'+theme+'.json',JSON.stringify(audit,null,2));
     assert.equal(audit.violations.length,0,audit.violations.map(v=>v.id).join(', '));
     for(const [hash,panel] of [['split','split'],['merge','merge'],['speech','speech'],['video','video'],['convertir','document']]){

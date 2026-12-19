@@ -10,6 +10,12 @@ for (const file of await readdir('.')) {
     actual[name] = version;
   }
 }
+// Librerías copiadas en vendor/: se auditan igual, por la versión registrada en vendor/README.md.
+for (const match of (await readFile('vendor/README.md','utf8')).matchAll(/^\| [^|]+ \| ((?:@[^/@ ]+\/)?[^@ |]+)@([0-9][^ |]*)/gm)) {
+  const [,name,version] = match;
+  if (actual[name] && actual[name] !== version) throw Error('Mixed versions: '+name);
+  actual[name] = version;
+}
 if (Object.keys(actual).length !== Object.keys(expected).length || Object.entries(expected).some(([n,v])=>actual[n]!==v)) throw Error('CDN inventory drift: '+JSON.stringify(actual));
 await mkdir('cdn-security-evidence',{recursive:true});
 const evidence=[];
