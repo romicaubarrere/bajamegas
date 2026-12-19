@@ -32,6 +32,24 @@ jobs:
           path: qa-artifacts/
           retention-days: 3
 
+  cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --save-dev --package-lock=true --save-exact playwright@1.62.1
+      - run: npx playwright install --with-deps firefox webkit
+      - run: node qa/cross-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: cajito-cross-browser-qa
+          path: qa-artifacts/
+          retention-days: 3
+
   cdn-security:
     runs-on: ubuntu-24.04
     timeout-minutes: 8

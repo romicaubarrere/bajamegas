@@ -3,8 +3,8 @@ import {mergePDFs,pageSelection,imagePlacement} from './pdf-tools-core.js';
 const $=id=>document.getElementById(id);
 const MAX=200*1024*1024;
 const tick=()=>new Promise(r=>setTimeout(r,0));
-async function pdfLib(){await script('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');return window.PDFLib;}
-async function zipLib(){await script('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');return window.JSZip;}
+async function pdfLib(){await script('./vendor/pdf-lib.min.js');return window.PDFLib;}
+async function zipLib(){await script('./vendor/jszip.min.js');return window.JSZip;}
 async function imagesPDF(files,mode,signal,progress){
  const {PDFDocument}=await pdfLib(),pdf=await PDFDocument.create();
  for(let i=0;i<files.length;i++){
@@ -24,8 +24,8 @@ async function imagesPDF(files,mode,signal,progress){
  signal.throwIfAborted();return new Blob([await pdf.save()],{type:'application/pdf'});
 }
 async function rasterPDF(file,signal,progress){
- const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
- pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+ const pdfjs=await import('./vendor/pdf.min.mjs');
+ pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';
  const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
  try{
   const pdf=await task.promise;signal.throwIfAborted();const pages=pageSelection($('rasterRange').value,pdf.numPages);
