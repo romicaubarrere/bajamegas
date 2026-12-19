@@ -7,6 +7,8 @@ const server=spawn('python3',['-m','http.server','4173','--bind','127.0.0.1'],{s
 const url='http://127.0.0.1:4173/';
 let browser;
 const failures=[];
+// Egress gate: real engines may download code and models (GET), but user files must never leave the device.
+const egress=[];
 const require=createRequire(import.meta.url);
 const axePath=require.resolve('axe-core/axe.min.js');
 try {
@@ -16,6 +18,7 @@ try {
  for(const [name,width,height] of [['desktop',1440,900],['tablet',768,1024],['mobile',390,844],['narrow',320,640]]){
   for(const theme of ['light','dark']){
    const context=await browser.newContext({viewport:{width,height},colorScheme:theme,acceptDownloads:true});
+   context.on('request',req=>{const u=new URL(req.url());if(!/^https?:$/.test(u.protocol))return;const body=req.postDataBuffer();egress.push({run:name+'-'+theme,method:req.method(),host:u.host,bytes:body?body.length:0});});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
    try{
     await page.goto(url,{waitUntil:'domcontentloaded'});await page.locator('#openSearch').waitFor({state:'visible'});
@@ -107,4 +110,11 @@ try {
   }
  }
 }finally{await browser?.close();server.kill();}
+const external=egress.filter(r=>r.host!=='127.0.0.1:4173');
+const hosts={};for(const r of external){const k=r.method+' '+r.host;hosts[k]=(hosts[k]||0)+1;}
+const sent=external.filter(r=>!['GET','HEAD','OPTIONS'].includes(r.method)||r.bytes>0);
+await writeFile('qa-artifacts/egress.json',JSON.stringify({requests:external.length,hosts,sent},null,2));
+console.log('EGRESS external requests by method and host:',JSON.stringify(hosts));
+if(sent.length)failures.push('egress: '+sent.length+' external request(s) carried data or used a write method: '+JSON.stringify(sent.slice(0,5)));
+else console.log('PASS egress: no external request carried data or used a write method');
 if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
