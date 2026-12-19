@@ -20,6 +20,7 @@ try {
    const context=await browser.newContext({viewport:{width,height},colorScheme:theme,acceptDownloads:true});
    context.on('request',req=>{const u=new URL(req.url());if(!/^https?:$/.test(u.protocol))return;const body=req.postDataBuffer();egress.push({run:name+'-'+theme,method:req.method(),host:u.host,bytes:body?body.length:0});});
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   page.on('console',m=>{if(/Content Security Policy|Refused to/i.test(m.text()))errors.push('CSP: '+m.text().slice(0,200));});
    try{
     await page.goto(url,{waitUntil:'domcontentloaded'});await page.locator('#openSearch').waitFor({state:'visible'});
     await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
@@ -40,7 +41,7 @@ try {
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#docDownload').click()]);
     assert.match(await readFile(await download.path(),'utf8'),/Cajito synthetic QA fixture/);
     assert.equal(await page.locator('#themeToggle').getAttribute('aria-pressed'),theme==='light'?'true':'false');
-    await page.addScriptTag({path:axePath});
+    await page.evaluate(await readFile(axePath,'utf8'));
     const audit=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
     await writeFile('qa-artifacts/axe-'+name+'-'+theme+'.json',JSON.stringify(audit,null,2));
     assert.equal(audit.violations.length,0,audit.violations.map(v=>v.id).join(', '));
@@ -52,7 +53,7 @@ try {
     await page.locator('#docStatus').filter({hasText:'Formato no compatible'}).waitFor();
     assert.equal(await page.locator('#docConvert').isDisabled(),true);
     if(name==='desktop'&&theme==='light'){
-      const fixture=await page.evaluate(async()=>{const p=await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');const d=await p.PDFDocument.create();d.addPage().drawText('Synthetic QA');d.addPage();return Array.from(await d.save());});
+      const fixture=await page.evaluate(async()=>{await new Promise((ok,fail)=>{if(window.PDFLib)return ok();const s=document.createElement('script');s.src='./vendor/pdf-lib.min.js';s.onload=ok;s.onerror=fail;document.head.append(s);});const p=window.PDFLib;const d=await p.PDFDocument.create();d.addPage().drawText('Synthetic QA');d.addPage();return Array.from(await d.save());});
       await page.evaluate(()=>location.hash='split');
       await page.locator('#splitFile').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from(fixture)});
       await page.locator('#splitSize').fill('1');await page.locator('#splitGo').click();
@@ -73,7 +74,7 @@ try {
       for (const [label,check] of [
         ['OCR recognition',async()=>{
           const bytes=await page.evaluate(async()=>{
-            const {PDFDocument}=await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+            await new Promise((ok,fail)=>{if(window.PDFLib)return ok();const s=document.createElement('script');s.src='./vendor/pdf-lib.min.js';s.onload=ok;s.onerror=fail;document.head.append(s);});const {PDFDocument}=window.PDFLib;
             const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=450;
             const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1400,450);ctx.fillStyle='black';ctx.font='72px Arial';ctx.fillText('HELLO WORLD',100,210);
             const d=await PDFDocument.create();const image=await d.embedPng(canvas.toDataURL('image/png'));d.addPage([700,225]).drawImage(image,{x:0,y:0,width:700,height:225});return Array.from(await d.save());
