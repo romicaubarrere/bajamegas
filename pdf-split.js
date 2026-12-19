@@ -16,7 +16,7 @@ async function selectFile(file){
   if(file.size>200*1024*1024){status('El PDF supera los 200 MB. Usá un archivo más chico para no agotar la memoria del navegador.');return;}
   status('Leyendo PDF…');
   try{
-    await script('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+    await script('./vendor/pdf-lib.min.js');
     const pdf=await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
     if(id!==generation)return;
     source=pdf;selected=file;plan();status('PDF listo. Elegí cuántas páginas querés en cada parte.');

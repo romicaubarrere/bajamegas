@@ -8,7 +8,7 @@ function script(url) {
   }));
   return scripts.get(url);
 }
-const zipLib=async()=>{await script('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');return window.JSZip;};
+const zipLib=async()=>{await script('./vendor/jszip.min.js');return window.JSZip;};
 const parseXML=text=>{const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror'))throw new Error('El documento tiene una estructura inválida.');return doc;};
 const localNodes=(doc,name)=>[...doc.getElementsByTagNameNS('*',name)];
 function htmlBlocks(text) {
@@ -53,8 +53,8 @@ async function readDocument(file, status, options = {}) {
     return blocks;
   }
   if(ext==='pdf') {
-    const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
-    pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+    const pdfjs=await import('./vendor/pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';
     const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
     let pdf;
     try {
@@ -95,8 +95,8 @@ async function writeDocument(blocks,format,title) {
   if(format==='md')return new Blob([markdownText(blocks)],{type:'text/markdown;charset=utf-8'});
   if(format==='html')return new Blob([documentHTML(blocks,title)],{type:'text/html;charset=utf-8'});
   if(format==='pdf') {
-    await script('https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js');
-    await script('https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/vfs_fonts.js');
+    await script('./vendor/pdfmake.min.js');
+    await script('./vendor/vfs_fonts.js');
     const def={info:{title},pageSize:'A4',pageMargins:[42,42,42,42],defaultStyle:{font:'Roboto',fontSize:11},content:blocks.map(b=>({text:b.text,fontSize:b.level?24-b.level*2:11,bold:!!b.level,margin:[0,b.level?12:0,0,8]}))};
     return new Promise((resolve,reject)=>{try{window.pdfMake.createPdf(def).getBlob(resolve);}catch(e){reject(e);}});
   }

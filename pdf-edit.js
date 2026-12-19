@@ -2,8 +2,8 @@ import {script} from './documents.js?v=usability-1';
 import {pageSelection} from './pdf-tools-core.js';
 import {orderedPages,editPDF,compressionResult} from './pdf-edit-core.js';
 const $=id=>document.getElementById(id),MAX=200*1024*1024;
-async function pdfLib(){await script('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');return window.PDFLib;}
-async function pdfJS(){const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';return lib;}
+async function pdfLib(){await script('./vendor/pdf-lib.min.js');return window.PDFLib;}
+async function pdfJS(){const lib=await import('./vendor/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';return lib;}
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const errorText=e=>/password|encrypted/i.test(e.name)?'Este PDF tiene contraseña. Desbloquealo antes de usarlo.':e.message||'No se pudo abrir el archivo. Puede estar dañado.';
 let source=null,file=null,order=[],offset=0,loading=0,busy=false,abort=null,resultURL=null,previewToken=0;

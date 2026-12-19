@@ -19,9 +19,9 @@ export async function readScannedBook(pdf,pdfjs,status,options,loadScript) {
     cancelled(signal);
     if(!worker){
       status('Cargando OCR en '+(language==='spa'?'español':'inglés')+'… La primera carga puede demorar.');
-      await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js');cancelled(signal);
+      await loadScript('./vendor/tesseract.min.js');cancelled(signal);
       const creating=window.Tesseract.createWorker(language,1,{
-        workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',
+        workerPath:new URL('./vendor/tesseract.worker.min.js',location.href).href,workerBlobURL:false,
         corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
         logger:message=>{if(message.status==='recognizing text')status(sideLabel+' · OCR '+Math.round(message.progress*100)+'%');}
       });

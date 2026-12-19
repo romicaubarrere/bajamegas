@@ -1,4 +1,4 @@
-<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Cajito | Convertí, transcribí y organizá tus archivos</title>
 <link rel="icon" type="image/svg+xml" href="./cajito.svg">
 <meta name="description" content="Cajito: herramientas para convertir documentos, transcribir audio y video, editar PDF y comprimir archivos.">
@@ -137,7 +137,7 @@ input[type="number"] { width: 6.5em; }
 a.btn {text-decoration:none;}
 </style>
 
-<link rel="stylesheet" href="./ux.css?v=cajito-1"><script>try{const t=localStorage.getItem("bajamegas-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}</script></head><body>
+<link rel="stylesheet" href="./ux.css?v=cajito-1"><script src="./theme.js"></script></head><body>
 <main class="wrap">
   <header class="app-header"><h1 class="cajito-brand"><img src="./cajito.svg" alt="" width="44" height="44"> <span>Cajito<span class="unit">.</span></span></h1><button id="themeToggle" class="btn theme-toggle" type="button" aria-pressed="false">Tema oscuro</button></header>
   <nav class="tool-navigation" aria-label="Herramientas"><button id="openSearch" class="tool-switch" aria-haspopup="dialog" aria-controls="toolDialog"><span class="switch-icon" aria-hidden="true">▦</span><span>Herramientas</span><span class="switch-hint">Cambiar herramienta</span><span aria-hidden="true">⌄</span></button></nav>
@@ -168,6 +168,7 @@ a.btn {text-decoration:none;}
           <dt>Dura</dt><dd id="mDur">—</dd>
           <dt>Resolución</dt><dd id="mRes">—</dd>
         </dl>
+        <p id="bigVideo" class="fine" role="status" hidden>Es un video muy grande. Si el navegador se pone lento, cerrá otras pestañas o probá con un archivo más corto.</p>
         <div><button class="linkbtn" id="changeBtn" type="button">Cambiar video</button></div>
       </div>
     </div>
@@ -328,7 +329,7 @@ a.btn {text-decoration:none;}
     <p>El tamaño final puede quedar un poco arriba o abajo del objetivo. Si se pasa, probá de nuevo pidiendo unos MB menos.</p>
     <p>El formato de salida depende de tu navegador: MP4 cuando lo permite y WebM como alternativa, cuya compatibilidad depende de la aplicación donde lo compartas.</p>
   </footer>
-<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Necesitás conexión para cargar las herramientas.</p></div></main>
+<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Necesitás conexión para cargar las herramientas: los motores de OCR y de voz se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></div></main>
 <dialog id="toolDialog" aria-labelledby="toolDialogTitle"><div class="dialog-head"><h2 id="toolDialogTitle">Elegí una herramienta</h2><button id="closeSearch" class="btn" type="button" aria-label="Cerrar buscador">Cerrar</button></div><label class="search-label" for="toolSearch">Buscá una herramienta</label><input id="toolSearch" type="search" placeholder="Ej.: unir PDF, transcribir, rotar…" autocomplete="off"><p id="searchCount" class="note" role="status" aria-live="polite"></p><div id="searchResults" class="search-results"></div><p class="note">Marcá con ☆ las herramientas que usás más. Se guardan en este dispositivo.</p></dialog>
 
 <script type="module" src="./app.js"></script>

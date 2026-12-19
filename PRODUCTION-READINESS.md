@@ -1,6 +1,6 @@
 # Cajito · Preparación para producción
 
-Estado al 19/12/2026 sobre `main` 8adce6b, para el issue #2. Revisión de Claude Cowork por encargo de Romina (traspaso COORD-20261219-23). No incluye despliegues, cambios de configuración, gastos ni archivos reales.
+Estado al 19/12/2026, para el issue #2. Actualizado con el refuerzo de seguridad (librerías propias, CSP, nota de privacidad y pruebas en Firefox y WebKit). Revisión de Claude Cowork por encargo de Romina (traspaso COORD-20261219-23). No incluye despliegues, cambios de configuración, gastos ni archivos reales.
 
 ## Cómo es Cajito
 
@@ -8,8 +8,8 @@ Sitio estático en GitHub Pages (`romicaubarrere.github.io/bajamegas`), sin serv
 
 | Qué se descarga | De dónde | Cuándo |
 |---|---|---|
-| pdf-lib, pdf.js, pdfmake, JSZip | cdn.jsdelivr.net, versión fija | Al usar herramientas de PDF y documentos |
-| tesseract.js y datos de idioma | cdn.jsdelivr.net y los servidores que use la librería | Al usar OCR |
+| pdf-lib, pdf.js, pdfmake, JSZip y tesseract.js | El propio sitio (`vendor/`) | Al usar herramientas de PDF y documentos |
+| Núcleo WebAssembly y datos de idioma de Tesseract | cdn.jsdelivr.net, versión fija, dentro de un worker | Al usar OCR |
 | @huggingface/transformers y modelo de voz | cdn.jsdelivr.net y Hugging Face | Al transcribir |
 | Tipografías | fonts.googleapis.com y fonts.gstatic.com | Al abrir la página |
 
@@ -18,6 +18,8 @@ Sitio estático en GitHub Pages (`romicaubarrere.github.io/bajamegas`), sin serv
 **Archivos del usuario.** El código de Cajito no usa `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket` ni `FormData`: los archivos se leen y procesan en memoria y el resultado se descarga con un enlace local (`blob:`). La única excepción es voluntaria: el envío al Kobo abre **BookDrop** (bookdrop.cc), un servicio externo, en otra pestaña, y es la persona quien sube el archivo ahí.
 
 **Comprobación automática nueva (se valida en el CI de este PR: desde el entorno de revisión no se puede descargar del CDN).** `qa/chromium.mjs` registra todas las solicitudes de red mientras corren los motores reales (OCR, transcripción, compresión de video y división de PDF). Falla si alguna solicitud externa lleva datos o usa POST, PUT, PATCH o DELETE, y guarda el detalle por host en `qa-artifacts/egress.json`. Las descargas de código y modelos (GET sin cuerpo) se registran, no fallan.
+
+**Política de seguridad de contenido.** La página declara una CSP: solo ejecuta código del propio sitio y no puede conectarse a otros sitios, así que el código de la página no puede enviar archivos afuera aunque se lo intente. Las descargas de motores y modelos ocurren dentro de workers.
 
 **Lo que sí se expone.** Al cargar herramientas, jsDelivr, Hugging Face y Google Fonts reciben la IP y el navegador de quien usa Cajito, pero no sus archivos.
 
@@ -28,7 +30,7 @@ Sitio estático en GitHub Pages (`romicaubarrere.github.io/bajamegas`), sin serv
 | Unir PDF / imágenes a PDF / PDF a imágenes | 200 MB; imágenes generadas hasta 120 MB | Sí (AbortController) | Revoca la URL del resultado |
 | Editar y comprimir PDF | 200 MB | Sí | Revoca las URL |
 | Transcribir audio o video | 100 MB | Sí (aborta y termina el worker) | Revoca la URL |
-| Comprimir video | Sin límite de entrada (el navegador lee el video por partes) | Sí (cancela el trabajo) | Revoca URL de origen y resultado |
+| Comprimir video | Sin límite de entrada (el navegador lee el video por partes); aviso desde 2 GB | Sí (cancela el trabajo) | Revoca URL de origen y resultado |
 
 Comprimir video no tiene tamaño máximo de entrada. El riesgo es bajo: el video se abre con una URL local y el navegador lo reproduce por partes, sin cargarlo entero en memoria, y el resultado queda limitado por el tamaño que elige la persona. Se propone un aviso, no un bloqueo, para archivos de más de 2 GB.
 
@@ -70,10 +72,10 @@ Estados: **Cumple** con evidencia, **No aplica** con motivo, **Abierto** con lo 
 | Backups y restauración probada | No aplica | No hay datos guardados; el código está versionado en GitHub |
 | Registro de errores sin datos sensibles | Abierto | No hay registro de errores en producción; decidir si se quiere uno que no capture archivos ni nombres |
 | Monitoreo de disponibilidad | Abierto | Sin monitoreo; también depende de jsDelivr y Hugging Face |
-| Pruebas de seguridad | Abierto | Hay control de dependencias y de salida de red; queda un punto de seguridad documentado en privado para Romina |
+| Pruebas de seguridad | Cumple | Control de dependencias (OSV y npm audit), control de salida de red en CI, CSP verificada por prueba unitaria y sin violaciones en Chromium, Firefox y WebKit |
 | Rollback ensayado | Abierto | Volver atrás es redesplegar un commit anterior en Pages; no está ensayado |
 | Recuperación ante desastres | Abierto | Falta documentar qué hacer si jsDelivr o Hugging Face no responden |
-| Política de privacidad | Abierto | La página dice que los archivos se quedan en el dispositivo; falta nombrar a los terceros (jsDelivr, Hugging Face, Google Fonts, BookDrop) |
+| Política de privacidad | Cumple | La nota de la página explica que los archivos se quedan en el dispositivo y nombra a jsDelivr, Hugging Face, Google Fonts y BookDrop |
 | Términos de servicio | Abierto | Decisión de Romina si los quiere para una herramienta gratuita |
 | Eliminación de cuenta | No aplica | No hay cuentas |
 
@@ -102,16 +104,14 @@ Estados: **Cumple** con evidencia, **No aplica** con motivo, **Abierto** con lo 
 | Estados de carga | Cumple | Mensajes de estado y progreso en cada herramienta |
 | Estados vacíos | Cumple | Cada herramienta indica qué elegir antes de empezar |
 | Diseño adaptable a móviles | Cumple | CI prueba 1440, 768, 390 y 320 px sin desborde |
-| Compatibilidad entre navegadores | Abierto | Solo Chromium probado; faltan Safari y Firefox |
+| Compatibilidad entre navegadores | Cumple | CI prueba Chromium completo y Firefox y WebKit (motor de Safari) en escritorio y móvil |
 | Accesibilidad | Cumple (automática) | axe sin violaciones WCAG 2.1 AA en 8 escenarios; falta revisión manual |
 | SEO | Cumple | Título, descripción y `lang` presentes |
 
-**Resumen:** 19 cumplen, 20 no aplican y 11 abiertos (más la revisión manual de accesibilidad).
+**Resumen:** 22 cumplen, 20 no aplican y 8 abiertos (más la revisión manual de accesibilidad).
 
 ## Hallazgos para decidir
 
-1. **Videos muy grandes:** sumar un aviso para archivos de más de 2 GB.
-2. **Seguridad:** hay un punto sobre cómo se cargan las librerías externas, documentado en privado para Romina, como pide este issue.
-3. **Privacidad:** sumar a la nota de la página que se usan jsDelivr, Hugging Face y Google Fonts para cargar herramientas, y que BookDrop es un servicio externo.
-4. **Monitoreo y rollback:** definir si se quiere un chequeo de disponibilidad gratuito y ensayar volver a un commit anterior.
-5. **Compatibilidad:** sumar Firefox y WebKit al CI, que no tiene costo.
+Resueltos en el refuerzo de seguridad: aviso para videos de más de 2 GB, librerías del hilo principal servidas desde el sitio, CSP, nota de privacidad con terceros y pruebas en Firefox y WebKit.
+
+Quedan abiertos, sin urgencia para una herramienta gratuita y estática: monitoreo de disponibilidad, rollback ensayado, registro de errores, staging, términos de servicio, recuperación ante caídas de jsDelivr o Hugging Face, monitoreo de rendimiento y minificar el código propio.

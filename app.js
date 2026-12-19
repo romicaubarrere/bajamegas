@@ -97,6 +97,7 @@ async function loadFile(f) {
     $('mSize').textContent = fmtMB(f.size);
     $('mDur').textContent = fmtTime(meta.dur);
     $('mRes').textContent = meta.w + ' × ' + meta.h;
+    $('bigVideo').hidden = f.size <= 2 * 1024 * 1024 * 1024;
     $('target').value = f.size / MB > 20 ? 20 : fractionTarget(f.size, 0.5);
     syncChips(); updatePlan(); show('setup');
   } catch (error) {
