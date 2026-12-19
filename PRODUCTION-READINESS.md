@@ -28,9 +28,9 @@ Sitio estático en GitHub Pages (`romicaubarrere.github.io/bajamegas`), sin serv
 | Unir PDF / imágenes a PDF / PDF a imágenes | 200 MB; imágenes generadas hasta 120 MB | Sí (AbortController) | Revoca la URL del resultado |
 | Editar y comprimir PDF | 200 MB | Sí | Revoca las URL |
 | Transcribir audio o video | 100 MB | Sí (aborta y termina el worker) | Revoca la URL |
-| Comprimir video | **Sin límite de entrada** | Sí (cancela el trabajo) | Revoca URL de origen y resultado |
+| Comprimir video | Sin límite de entrada (el navegador lee el video por partes) | Sí (cancela el trabajo) | Revoca URL de origen y resultado |
 
-Hallazgo: **comprimir video no tiene un tamaño máximo de entrada**. Un video muy grande puede agotar la memoria del navegador. Queda abierto para decidir el límite (por ejemplo 500 MB) y el mensaje.
+Comprimir video no tiene tamaño máximo de entrada. El riesgo es bajo: el video se abre con una URL local y el navegador lo reproduce por partes, sin cargarlo entero en memoria, y el resultado queda limitado por el tamaño que elige la persona. Se propone un aviso, no un bloqueo, para archivos de más de 2 GB.
 
 ## Matriz de controles
 
@@ -110,7 +110,7 @@ Estados: **Cumple** con evidencia, **No aplica** con motivo, **Abierto** con lo 
 
 ## Hallazgos para decidir
 
-1. **Comprimir video sin límite de entrada:** proponer un máximo y su mensaje.
+1. **Videos muy grandes:** sumar un aviso para archivos de más de 2 GB.
 2. **Seguridad:** hay un punto sobre cómo se cargan las librerías externas, documentado en privado para Romina, como pide este issue.
 3. **Privacidad:** sumar a la nota de la página que se usan jsDelivr, Hugging Face y Google Fonts para cargar herramientas, y que BookDrop es un servicio externo.
 4. **Monitoreo y rollback:** definir si se quiere un chequeo de disponibilidad gratuito y ensayar volver a un commit anterior.
