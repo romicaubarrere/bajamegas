@@ -25,7 +25,8 @@ export const EN = {
   "dónde se sacó (ubicación)": "where it was taken (location)", "el celular o la cámara": "the phone or camera", "cuándo se sacó": "when it was taken",
   "el programa que la editó": "the program that edited it", "datos técnicos y de edición": "technical and editing data",
   // Cabecera y navegación
-  "Sin conexión": "Offline", "⇩ Sin conexión": "⇩ Offline", "Tema oscuro": "Dark theme", "☾ Oscuro": "☾ Dark", "☀ Claro": "☀ Light",
+  "Sin conexión": "Offline", "⇩ Usar offline": "⇩ Use offline", "Tema oscuro": "Dark theme", "☾ Modo oscuro": "☾ Dark mode", "☀ Modo claro": "☀ Light mode",
+  "Buscar herramienta": "Search tools", "Inicio": "Home", "¿Qué querés hacer?": "What do you want to do?", "Tocá una herramienta. Tus archivos se quedan en tu dispositivo.": "Tap a tool. Your files stay on your device.", "Tus favoritas": "Your favorites",
   "Herramientas": "Tools", "Cambiar herramienta": "Change tool", "Tus herramientas": "Your tools",
   "Elegí una herramienta": "Choose a tool", "Cerrar": "Close", "Buscá una herramienta": "Search for a tool",
   "Marcá con ☆ las herramientas que usás más. Se guardan en este dispositivo.": "Mark the tools you use most with ☆. They are saved on this device.",
