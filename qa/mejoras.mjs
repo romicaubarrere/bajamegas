@@ -121,7 +121,7 @@ try {
     const flag = await page.evaluate(() => JSON.parse(localStorage.getItem('cajito-offline') || '{}'));
     assert.ok(flag.app, 'no quedó marcado como guardado');
     assert.match(await page.locator('#offlineList li').first().innerText(), /Guardado hoy/);
-    const vendor = await page.evaluate(async () => (await (await caches.open('cajito-pwa-5-vendor')).keys()).length);
+    const vendor = await page.evaluate(async () => (await (await caches.open('cajito-pwa-6-vendor')).keys()).length);
     assert.ok(vendor >= 13, 'faltan librerías en la caché: ' + vendor);
     await page.locator('#offlineClose').click();
   });
