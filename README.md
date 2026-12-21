@@ -19,7 +19,7 @@ Elegí un video, indicá el tamaño objetivo en MB y descargá la versión compr
 
 ## Instalar en el celular
 
-Cajito es una app web instalable (PWA). Abrí romicaubarrere.github.io/bajamegas y elegí:
+Cajito es una app web instalable (PWA). Abrí rominacaubarrere.com/cajito y elegí:
 
 - Android (Chrome): menú ⋮ → «Instalar app» o «Agregar a la pantalla principal».
 - iPhone o iPad (Safari): Compartir → «Agregar a inicio».
