@@ -146,7 +146,7 @@ a.btn {text-decoration:none;}
 <main class="wrap">
   <header class="app-header"><h1 class="cajito-brand"><img src="./cajito.svg" alt="" width="44" height="44"> <span>Cajito<span class="unit">.</span></span></h1><button id="themeToggle" class="btn theme-toggle" type="button" aria-pressed="false">Tema oscuro</button></header>
   <nav class="tool-navigation" aria-label="Herramientas"><button id="openSearch" class="tool-switch" aria-haspopup="dialog" aria-controls="toolDialog"><span class="switch-icon" aria-hidden="true">▦</span><span>Herramientas</span><span class="switch-hint">Cambiar herramienta</span><span aria-hidden="true">⌄</span></button></nav>
-  <div hidden aria-hidden="true"><button id="tab-document" type="button" tabindex="-1" aria-controls="panel-document"></button><button id="tab-merge" type="button" tabindex="-1" aria-controls="panel-merge"></button><button id="tab-split" type="button" tabindex="-1" aria-controls="panel-split"></button><button id="tab-edit" type="button" tabindex="-1" aria-controls="panel-edit"></button><button id="tab-compress" type="button" tabindex="-1" aria-controls="panel-compress"></button><button id="tab-images" type="button" tabindex="-1" aria-controls="panel-images"></button><button id="tab-raster" type="button" tabindex="-1" aria-controls="panel-raster"></button><button id="tab-speech" type="button" tabindex="-1" aria-controls="panel-speech"></button><button id="tab-video" type="button" tabindex="-1" aria-controls="panel-video"></button><button id="tab-kobo" type="button" tabindex="-1" aria-controls="enviar-kobo"></button></div><div class="work-area">  <div id="panel-video" role="region" aria-labelledby="title-video" class="stack workspace" hidden><h2 id="title-video">Comprimí tu video</h2>
+  <div hidden aria-hidden="true"><button id="tab-document" type="button" tabindex="-1" aria-controls="panel-document"></button><button id="tab-photo" type="button" tabindex="-1" aria-controls="panel-photo"></button><button id="tab-heic" type="button" tabindex="-1" aria-controls="panel-heic"></button><button id="tab-imgtext" type="button" tabindex="-1" aria-controls="panel-imgtext"></button><button id="tab-bg" type="button" tabindex="-1" aria-controls="panel-bg"></button><button id="tab-sign" type="button" tabindex="-1" aria-controls="panel-sign"></button><button id="tab-scan" type="button" tabindex="-1" aria-controls="panel-scan"></button><button id="tab-protect" type="button" tabindex="-1" aria-controls="panel-protect"></button><button id="tab-numbers" type="button" tabindex="-1" aria-controls="panel-numbers"></button><button id="tab-watermark" type="button" tabindex="-1" aria-controls="panel-watermark"></button><button id="tab-audio" type="button" tabindex="-1" aria-controls="panel-audio"></button><button id="tab-trim" type="button" tabindex="-1" aria-controls="panel-trim"></button><button id="tab-gif" type="button" tabindex="-1" aria-controls="panel-gif"></button><button id="tab-qr" type="button" tabindex="-1" aria-controls="panel-qr"></button><button id="tab-zip" type="button" tabindex="-1" aria-controls="panel-zip"></button><button id="tab-merge" type="button" tabindex="-1" aria-controls="panel-merge"></button><button id="tab-split" type="button" tabindex="-1" aria-controls="panel-split"></button><button id="tab-edit" type="button" tabindex="-1" aria-controls="panel-edit"></button><button id="tab-compress" type="button" tabindex="-1" aria-controls="panel-compress"></button><button id="tab-images" type="button" tabindex="-1" aria-controls="panel-images"></button><button id="tab-raster" type="button" tabindex="-1" aria-controls="panel-raster"></button><button id="tab-speech" type="button" tabindex="-1" aria-controls="panel-speech"></button><button id="tab-video" type="button" tabindex="-1" aria-controls="panel-video"></button><button id="tab-kobo" type="button" tabindex="-1" aria-controls="enviar-kobo"></button></div><div class="work-area">  <div id="panel-video" role="region" aria-labelledby="title-video" class="stack workspace" hidden><h2 id="title-video">Comprimí tu video</h2>
 
   <section id="pick" class="drop" tabindex="0" role="button" aria-label="Elegir un video">
     <input type="file" id="file" accept="video/*" hidden>
@@ -312,6 +312,138 @@ a.btn {text-decoration:none;}
 <p id="compressWarning" class="warn" hidden>Este modo convierte cada página en una imagen JPG: el texto deja de ser seleccionable y se pierden enlaces, formularios y accesibilidad. Usalo para compartir una copia, conservando el original. Hasta 100 páginas por proceso.</p>
 <div class="actions"><button id="compressGo" class="btn primary" disabled>Comprimir PDF</button><button id="compressCancel" class="btn" hidden>Cancelar</button><a id="compressDownload" class="btn primary" hidden>Descargar PDF</a></div><p id="compressStatus" class="msg" role="status" aria-live="polite"></p>
 </section>
+<section id="panel-photo" role="region" aria-labelledby="title-photo" class="stack workspace" hidden>
+<h2 id="title-photo">Fotos más livianas</h2><p class="lede">Bajá el peso y el tamaño de tus imágenes para mandarlas por mail o subirlas a un formulario. Acepta JPG, PNG, WebP y HEIC.</p>
+<label class="upload-box" for="photoFile"><strong>Elegí fotos</strong><span>Podés elegir varias a la vez</span><input id="photoFile" type="file" accept="image/*,.heic,.heif" multiple></label>
+<div class="fields"><div class="field"><label for="photoMax">Tamaño máximo</label><select id="photoMax"><option value="0">Igual que el original</option><option value="2560">Grande · 2560 px</option><option value="1920" selected>Mediano · 1920 px</option><option value="1280">Chico · 1280 px</option><option value="800">Muy chico · 800 px</option></select></div>
+<div class="field"><label for="photoFormat">Formato</label><select id="photoFormat"><option value="jpeg" selected>JPG · el más compatible</option><option value="webp">WebP · más liviano</option><option value="same">Igual que el original</option></select></div>
+<div class="field"><label for="photoQuality">Calidad: <span id="photoQualityValue">80 %</span></label><input id="photoQuality" type="range" min="40" max="95" step="5" value="80"></div></div>
+<ol id="photoList" class="file-list"></ol>
+<div class="actions"><button id="photoGo" class="btn primary" disabled>Comprimir fotos</button><button id="photoCancel" class="btn" hidden>Cancelar</button><a id="photoDownload" class="btn primary" hidden>Descargar</a></div><p id="photoStatus" class="msg" role="status" aria-live="polite"></p>
+<p class="note">Si una foto ya estaba optimizada y no baja de peso, se guarda la original. Las fotos pierden los datos de ubicación y de cámara.</p>
+</section>
+<section id="panel-heic" role="region" aria-labelledby="title-heic" class="stack workspace" hidden>
+<h2 id="title-heic">De HEIC a JPG</h2><p class="lede">Las fotos de iPhone vienen en HEIC y muchas páginas no las aceptan. Pasalas a JPG o PNG.</p>
+<label class="upload-box" for="heicFile"><strong>Elegí fotos HEIC</strong><span>Podés elegir varias a la vez</span><input id="heicFile" type="file" accept=".heic,.heif,image/heic,image/heif" multiple></label>
+<div class="field"><label for="heicFormat">Convertir a</label><select id="heicFormat"><option value="jpeg" selected>JPG</option><option value="png">PNG · sin pérdida, pesa más</option></select></div>
+<ol id="heicList" class="file-list"></ol>
+<div class="actions"><button id="heicGo" class="btn primary" disabled>Convertir</button><button id="heicCancel" class="btn" hidden>Cancelar</button><a id="heicDownload" class="btn primary" hidden>Descargar</a></div><p id="heicStatus" class="msg" role="status" aria-live="polite"></p>
+</section>
+<section id="panel-imgtext" role="region" aria-labelledby="title-imgtext" class="stack workspace" hidden>
+<h2 id="title-imgtext">Texto de una foto</h2><p class="lede">Sacá el texto de una captura o de una foto de un papel para copiarlo o editarlo.</p>
+<label class="upload-box" for="imgtextFile"><strong>Elegí una imagen</strong><span>JPG, PNG, WebP o HEIC</span><input id="imgtextFile" type="file" accept="image/*,.heic,.heif"></label><p id="imgtextName" class="note">Todavía no elegiste una imagen.</p>
+<div class="field"><label for="imgtextLanguage">Idioma del texto</label><select id="imgtextLanguage"><option value="spa" selected>Español</option><option value="eng">Inglés</option><option value="spa+eng">Español e inglés</option></select></div>
+<div class="actions"><button id="imgtextGo" class="btn primary" disabled>Sacar el texto</button><button id="imgtextCancel" class="btn" hidden>Cancelar</button></div><p id="imgtextStatus" class="msg" role="status" aria-live="polite"></p>
+<div id="imgtextResult" class="stack" hidden><label for="imgtextOutput">Texto encontrado · podés corregirlo</label><textarea id="imgtextOutput" rows="10"></textarea><div class="actions"><button id="imgtextCopy" class="btn primary">Copiar</button><a id="imgtextDownload" class="btn">Descargar TXT</a></div></div>
+<p class="note">Funciona mejor con letra impresa y buena luz. La primera vez descarga el motor de OCR.</p>
+</section>
+<section id="panel-bg" role="region" aria-labelledby="title-bg" class="stack workspace" hidden>
+<h2 id="title-bg">Quitar el fondo</h2><p class="lede">Dejá solo a la persona o el objeto, con fondo transparente o blanco.</p>
+<label class="upload-box" for="bgFile"><strong>Elegí una imagen</strong><span>JPG, PNG, WebP o HEIC</span><input id="bgFile" type="file" accept="image/*,.heic,.heif"></label><p id="bgName" class="note">Todavía no elegiste una imagen.</p>
+<div class="fields"><div class="field"><label for="bgModel">¿Qué hay en la foto?</label><select id="bgModel"><option value="person" selected>Personas · rápido</option><option value="object">Objetos o productos · más preciso</option></select></div>
+<div class="field"><label for="bgBackground">Fondo nuevo</label><select id="bgBackground"><option value="transparent" selected>Transparente (PNG)</option><option value="white">Blanco (JPG)</option></select></div></div>
+<p id="bgModelNote" class="note">Descarga un modelo de unos 7 MB la primera vez.</p>
+<div class="actions"><button id="bgGo" class="btn primary" disabled>Quitar fondo</button><button id="bgCancel" class="btn" hidden>Cancelar</button><a id="bgDownload" class="btn primary" hidden>Descargar</a></div><p id="bgStatus" class="msg" role="status" aria-live="polite"></p>
+<div id="bgPreviewWrap" class="checker" hidden><img id="bgPreview" alt="Vista previa sin fondo"></div>
+</section>
+<section id="panel-sign" role="region" aria-labelledby="title-sign" class="stack workspace" hidden>
+<h2 id="title-sign">Firmá un PDF</h2><p class="lede">Dibujá tu firma o subí una foto de ella, y tocá la página donde la querés.</p>
+<label class="upload-box" for="signFile"><strong>Elegí un PDF</strong><span>Hasta 200 MB. El original se conserva.</span><input id="signFile" type="file" accept=".pdf,application/pdf"></label><p id="signName" class="note">Todavía no elegiste un PDF.</p>
+<div class="field"><label for="signSource">Tu firma</label><select id="signSource"><option value="draw" selected>Dibujarla acá</option><option value="image">Subir una foto o imagen</option></select></div>
+<div id="signDrawWrap" class="stack"><canvas id="signPad" class="sign-pad" width="900" height="300" aria-label="Espacio para dibujar la firma con el dedo o el mouse"></canvas><div class="actions"><button id="signClear" class="btn" type="button">Borrar firma</button></div></div>
+<div id="signImageWrap" hidden><label class="upload-box" for="signImage"><strong>Elegí la imagen de tu firma</strong><span>Mejor sobre papel blanco: el fondo se vuelve transparente</span><input id="signImage" type="file" accept="image/*,.heic,.heif"></label></div>
+<div class="fields"><div class="field"><label for="signPage">Página</label><select id="signPage" disabled><option value="1">1</option></select></div>
+<div class="field"><label for="signWhere">Firmar</label><select id="signWhere"><option value="one" selected>Solo esta página</option><option value="all">Todas las páginas, en el mismo lugar</option></select></div>
+<div class="field"><label for="signSize">Tamaño: <span id="signSizeValue">30 %</span></label><input id="signSize" type="range" min="10" max="60" step="2" value="30"></div></div>
+<p class="note">Tocá la página para ubicar la firma. Podés tocar de nuevo para moverla.</p>
+<div id="signPreviewWrap" class="page-preview" hidden><canvas id="signPreview" aria-label="Vista previa de la página: tocá donde va la firma"></canvas></div>
+<div class="actions"><button id="signGo" class="btn primary" disabled>Firmar PDF</button><a id="signDownload" class="btn primary" hidden>Descargar PDF</a></div><p id="signStatus" class="msg" role="status" aria-live="polite"></p>
+<p class="note">Es una firma visual, como firmar una hoja impresa. No es una firma digital con certificado.</p>
+</section>
+<section id="panel-scan" role="region" aria-labelledby="title-scan" class="stack workspace" hidden>
+<h2 id="title-scan">Escaneá un documento</h2><p class="lede">Sacale fotos a tus papeles, ajustá las esquinas y armá un PDF derecho y legible.</p>
+<div class="actions"><label class="upload-box" for="scanCamera"><strong>Sacar foto</strong><span>Abre la cámara</span><input id="scanCamera" type="file" accept="image/*" capture="environment"></label><label class="upload-box" for="scanFile"><strong>Elegir fotos</strong><span>De la galería o de la computadora</span><input id="scanFile" type="file" accept="image/*,.heic,.heif" multiple></label></div>
+<div id="scanEditor" class="stack" hidden><p id="scanEditing" class="note"></p><div class="scan-stage"><canvas id="scanCanvas" aria-label="Foto con las cuatro esquinas del documento: arrastralas hasta los bordes del papel"></canvas></div>
+<div class="fields"><div class="field"><label for="scanFilter">Mejora</label><select id="scanFilter"><option value="color" selected>Color con más contraste</option><option value="gray">Escala de grises</option><option value="bw">Blanco y negro · ideal para texto</option><option value="original">Sin cambios</option></select></div></div>
+<div class="actions"><button id="scanRotate" class="btn" type="button">Girar 90°</button><button id="scanResetCorners" class="btn" type="button">Esquinas al borde</button><button id="scanDone" class="btn primary" type="button">Listo con esta página</button></div><p class="note">Arrastrá los cuatro círculos hasta las esquinas del papel.</p></div>
+<ol id="scanList" class="file-list"></ol>
+<div class="actions"><button id="scanGo" class="btn primary" disabled>Crear PDF</button><a id="scanDownload" class="btn primary" hidden>Descargar PDF</a></div><p id="scanStatus" class="msg" role="status" aria-live="polite"></p>
+</section>
+<section id="panel-protect" role="region" aria-labelledby="title-protect" class="stack workspace" hidden>
+<h2 id="title-protect">Contraseña de un PDF</h2><p class="lede">Poné una contraseña para abrir el PDF, o quitásela a uno tuyo si sabés la clave.</p>
+<label class="upload-box" for="protectFile"><strong>Elegí un PDF</strong><span>Hasta 200 MB. El original se conserva.</span><input id="protectFile" type="file" accept=".pdf,application/pdf"></label><p id="protectName" class="note">Todavía no elegiste un PDF.</p>
+<div class="field"><label for="protectMode">¿Qué querés hacer?</label><select id="protectMode"><option value="lock" selected>Proteger con contraseña</option><option value="unlock">Quitar la contraseña</option></select></div>
+<div class="fields"><div class="field"><label for="protectPassword">Contraseña</label><input id="protectPassword" type="password" autocomplete="new-password"></div><div id="protectConfirmWrap" class="field"><label for="protectConfirm">Repetí la contraseña</label><input id="protectConfirm" type="password" autocomplete="new-password"></div></div>
+<p id="protectHelp" class="note">Usa cifrado AES de 256 bits. Si olvidás la contraseña, no hay forma de recuperar el PDF: guardala en un lugar seguro.</p>
+<div class="actions"><button id="protectGo" class="btn primary" disabled>Proteger PDF</button><a id="protectDownload" class="btn primary" hidden>Descargar PDF</a></div><p id="protectStatus" class="msg" role="status" aria-live="polite"></p>
+</section>
+<section id="panel-numbers" role="region" aria-labelledby="title-numbers" class="stack workspace" hidden>
+<h2 id="title-numbers">Numerá las páginas</h2><p class="lede">Agregá el número de página a todo el documento.</p>
+<label class="upload-box" for="numbersFile"><strong>Elegí un PDF</strong><span>Hasta 200 MB. El original se conserva.</span><input id="numbersFile" type="file" accept=".pdf,application/pdf"></label><p id="numbersName" class="note">Todavía no elegiste un PDF.</p>
+<div class="fields"><div class="field"><label for="numbersPosition">Ubicación</label><select id="numbersPosition"><option value="bottom-center" selected>Abajo al centro</option><option value="bottom-right">Abajo a la derecha</option><option value="bottom-left">Abajo a la izquierda</option><option value="top-right">Arriba a la derecha</option><option value="top-center">Arriba al centro</option></select></div>
+<div class="field"><label for="numbersFormat">Formato</label><select id="numbersFormat"><option value="plain" selected>1</option><option value="of">1 de 10</option><option value="page">Página 1 de 10</option></select></div>
+<div class="field"><label for="numbersSize">Tamaño de letra</label><select id="numbersSize"><option value="9">Chico</option><option value="11" selected>Normal</option><option value="14">Grande</option></select></div></div>
+<label for="numbersSkipFirst"><input id="numbersSkipFirst" type="checkbox"> No numerar la primera página (portada)</label>
+<div class="actions"><button id="numbersGo" class="btn primary" disabled>Numerar páginas</button><a id="numbersDownload" class="btn primary" hidden>Descargar PDF</a></div><p id="numbersStatus" class="msg" role="status" aria-live="polite"></p>
+</section>
+<section id="panel-watermark" role="region" aria-labelledby="title-watermark" class="stack workspace" hidden>
+<h2 id="title-watermark">Marca de agua</h2><p class="lede">Escribí un texto que aparezca sobre todas las páginas, por ejemplo «Copia» o «Confidencial».</p>
+<label class="upload-box" for="watermarkFile"><strong>Elegí un PDF</strong><span>Hasta 200 MB. El original se conserva.</span><input id="watermarkFile" type="file" accept=".pdf,application/pdf"></label><p id="watermarkName" class="note">Todavía no elegiste un PDF.</p>
+<div class="field"><label for="watermarkText">Texto</label><input id="watermarkText" type="text" maxlength="80" placeholder="Ej.: Copia para trámite"></div>
+<div class="fields"><div class="field"><label for="watermarkLayout">Disposición</label><select id="watermarkLayout"><option value="diagonal" selected>Grande en diagonal</option><option value="tiled">Repetida en toda la página</option></select></div>
+<div class="field"><label for="watermarkColor">Color</label><select id="watermarkColor"><option value="gray" selected>Gris</option><option value="red">Rojo</option><option value="blue">Azul</option></select></div>
+<div class="field"><label for="watermarkOpacity">Intensidad</label><select id="watermarkOpacity"><option value="0.15">Suave</option><option value="0.25" selected>Media</option><option value="0.45">Fuerte</option></select></div></div>
+<div class="actions"><button id="watermarkGo" class="btn primary" disabled>Agregar marca de agua</button><a id="watermarkDownload" class="btn primary" hidden>Descargar PDF</a></div><p id="watermarkStatus" class="msg" role="status" aria-live="polite"></p>
+<p class="note">La marca queda sobre el contenido. No impide que alguien la tape o la recorte de una copia.</p>
+</section>
+<section id="panel-audio" role="region" aria-labelledby="title-audio" class="stack workspace" hidden>
+<h2 id="title-audio">Extraé el audio de un video</h2><p class="lede">Guardá solo el sonido en MP3: una charla, una canción, un audio de WhatsApp en video.</p>
+<label class="upload-box" for="audioFile"><strong>Elegí un video</strong><span>MP4, MOV o WebM, hasta 30 minutos</span><input id="audioFile" type="file" accept="video/*,audio/*"></label><p id="audioName" class="note">Todavía no elegiste un video.</p>
+<div class="field"><label for="audioBitrate">Calidad del MP3</label><select id="audioBitrate"><option value="128">Normal · 128 kbps, ~1 MB por minuto</option><option value="192" selected>Alta · 192 kbps</option><option value="320">Máxima · 320 kbps</option></select></div>
+<div class="actions"><button id="audioGo" class="btn primary" disabled>Extraer MP3</button><button id="audioCancel" class="btn" hidden>Cancelar</button><a id="audioDownload" class="btn primary" hidden>Descargar MP3</a></div><p id="audioStatus" class="msg" role="status" aria-live="polite"></p>
+<audio id="audioPreview" controls hidden></audio>
+</section>
+<section id="panel-trim" role="region" aria-labelledby="title-trim" class="stack workspace" hidden>
+<h2 id="title-trim">Recortá un audio o un video</h2><p class="lede">Quedate solo con el fragmento que te sirve.</p>
+<label class="upload-box" for="trimFile"><strong>Elegí un audio o un video</strong><span>MP3, M4A, WAV, MP4, MOV o WebM</span><input id="trimFile" type="file" accept="audio/*,video/*"></label><p id="trimName" class="note">Todavía no elegiste un archivo.</p>
+<div id="trimEditor" class="stack" hidden><video id="trimPlayer" controls playsinline preload="metadata"></video>
+<div class="fields"><div class="field"><label for="trimStart">Desde</label><div class="inline"><input id="trimStart" type="text" inputmode="decimal" value="0:00"><button id="trimSetStart" class="btn" type="button">Usar momento actual</button></div></div>
+<div class="field"><label for="trimEnd">Hasta</label><div class="inline"><input id="trimEnd" type="text" inputmode="decimal"><button id="trimSetEnd" class="btn" type="button">Usar momento actual</button></div></div></div>
+<p class="note">Escribí los tiempos como 1:23 o en segundos, o pausá el reproductor y tocá «Usar momento actual».</p></div>
+<div class="actions"><button id="trimGo" class="btn primary" disabled>Recortar</button><button id="trimCancel" class="btn" hidden>Cancelar</button><a id="trimDownload" class="btn primary" hidden>Descargar</a></div><p id="trimStatus" class="msg" role="status" aria-live="polite"></p>
+<p class="note">El audio sale en MP3. El video se vuelve a grabar mientras se reproduce el fragmento, así que tarda lo mismo que dura: mantené la pestaña abierta y visible.</p>
+</section>
+<section id="panel-gif" role="region" aria-labelledby="title-gif" class="stack workspace" hidden>
+<h2 id="title-gif">De video a GIF</h2><p class="lede">Convertí un momento de un video en un GIF animado.</p>
+<label class="upload-box" for="gifFile"><strong>Elegí un video</strong><span>MP4, MOV o WebM</span><input id="gifFile" type="file" accept="video/*"></label><p id="gifName" class="note">Todavía no elegiste un video.</p>
+<div id="gifEditor" class="stack" hidden><video id="gifPlayer" controls playsinline muted preload="metadata"></video>
+<div class="fields"><div class="field"><label for="gifStart">Desde</label><div class="inline"><input id="gifStart" type="text" inputmode="decimal" value="0:00"><button id="gifSetStart" class="btn" type="button">Usar momento actual</button></div></div>
+<div class="field"><label for="gifLength">Duración</label><select id="gifLength"><option value="2">2 segundos</option><option value="3" selected>3 segundos</option><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="12">12 segundos</option></select></div>
+<div class="field"><label for="gifWidth">Ancho</label><select id="gifWidth"><option value="320">320 px · liviano</option><option value="480" selected>480 px</option><option value="640">640 px · más nítido</option></select></div>
+<div class="field"><label for="gifFps">Fluidez</label><select id="gifFps"><option value="8">8 cuadros por segundo</option><option value="12" selected>12 cuadros por segundo</option><option value="15">15 cuadros por segundo</option></select></div></div></div>
+<div class="actions"><button id="gifGo" class="btn primary" disabled>Crear GIF</button><button id="gifCancel" class="btn" hidden>Cancelar</button><a id="gifDownload" class="btn primary" hidden>Descargar GIF</a></div><p id="gifStatus" class="msg" role="status" aria-live="polite"></p>
+<img id="gifPreview" alt="Vista previa del GIF" hidden>
+<p class="note">Los GIF no tienen sonido y pesan bastante: conviene que sean cortos.</p>
+</section>
+<section id="panel-qr" role="region" aria-labelledby="title-qr" class="stack workspace" hidden>
+<h2 id="title-qr">Creá un código QR</h2><p class="lede">Para que alguien abra un enlace, lea un texto o se conecte a tu wifi apuntando la cámara.</p>
+<div class="field"><label for="qrType">Tipo</label><select id="qrType"><option value="text" selected>Enlace o texto</option><option value="wifi">Red wifi</option></select></div>
+<div id="qrTextWrap" class="field"><label for="qrText">Enlace o texto</label><textarea id="qrText" rows="3" placeholder="https://…"></textarea></div>
+<div id="qrWifiWrap" class="fields" hidden><div class="field"><label for="qrSsid">Nombre de la red</label><input id="qrSsid" type="text" autocomplete="off"></div><div class="field"><label for="qrPassword">Contraseña</label><input id="qrPassword" type="text" autocomplete="off"></div><div class="field"><label for="qrSecurity">Seguridad</label><select id="qrSecurity"><option value="WPA" selected>WPA o WPA2 (la más común)</option><option value="WEP">WEP</option><option value="nopass">Sin contraseña</option></select></div></div>
+<div class="field"><label for="qrSize">Tamaño de la imagen</label><select id="qrSize"><option value="512" selected>512 px</option><option value="1024">1024 px · para imprimir</option><option value="256">256 px</option></select></div>
+<p id="qrStatus" class="msg" role="status" aria-live="polite"></p>
+<div id="qrResult" class="stack" hidden><canvas id="qrCanvas" class="qr-canvas" aria-label="Código QR generado"></canvas><div class="actions"><a id="qrPng" class="btn primary">Descargar PNG</a><a id="qrSvg" class="btn">Descargar SVG</a></div></div>
+<p class="note">El código se arma en tu dispositivo y no vence: funciona mientras el enlace exista. Probalo con la cámara antes de imprimirlo.</p>
+</section>
+<section id="panel-zip" role="region" aria-labelledby="title-zip" class="stack workspace" hidden>
+<h2 id="title-zip">Archivos ZIP</h2><p class="lede">Juntá varios archivos en un ZIP para mandarlos juntos, o abrí uno y sacá lo que tiene adentro.</p>
+<div class="field"><label for="zipMode">¿Qué querés hacer?</label><select id="zipMode"><option value="pack" selected>Comprimir archivos en un ZIP</option><option value="unpack">Abrir un ZIP</option></select></div>
+<div id="zipPackWrap" class="stack"><label class="upload-box" for="zipFile"><strong>Elegí archivos</strong><span>Podés elegir varios a la vez</span><input id="zipFile" type="file" multiple></label><ol id="zipList" class="file-list"></ol>
+<div class="field"><label for="zipName">Nombre del ZIP</label><input id="zipName" type="text" value="archivos"></div>
+<div class="actions"><button id="zipGo" class="btn primary" disabled>Crear ZIP</button><a id="zipDownload" class="btn primary" hidden>Descargar ZIP</a></div></div>
+<div id="zipUnpackWrap" class="stack" hidden><label class="upload-box" for="unzipFile"><strong>Elegí un ZIP</strong><span>Hasta 500 MB</span><input id="unzipFile" type="file" accept=".zip,application/zip"></label><ol id="unzipList" class="file-list"></ol></div>
+<p id="zipStatus" class="msg" role="status" aria-live="polite"></p>
+</section>
   <section id="enviar-kobo" class="stack workspace" role="region" aria-labelledby="kobo-title" hidden>
     <h2 id="kobo-title">Del celular al Kobo, sin cable</h2>
     <p class="lede">Para tu Kobo Clara Colour: primero descargá el EPUB en el celular. Después enviás ese mismo archivo con BookDrop (antes Send to Kobo / Djazz).</p>
@@ -334,11 +466,11 @@ a.btn {text-decoration:none;}
     <p>El tamaño final puede quedar un poco arriba o abajo del objetivo. Si se pasa, probá de nuevo pidiendo unos MB menos.</p>
     <p>El formato de salida depende de tu navegador: MP4 cuando lo permite y WebM como alternativa, cuya compatibilidad depende de la aplicación donde lo compartas.</p>
   </footer>
-<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Si la instalás, abre sin conexión. El OCR y la transcripción necesitan conexión: sus motores se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></div></main>
+<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Si la instalás, abre sin conexión. El OCR, la transcripción y quitar fondos necesitan conexión: sus motores se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></div></main>
 <dialog id="toolDialog" aria-labelledby="toolDialogTitle"><div class="dialog-head"><h2 id="toolDialogTitle">Elegí una herramienta</h2><button id="closeSearch" class="btn" type="button" aria-label="Cerrar buscador">Cerrar</button></div><label class="search-label" for="toolSearch">Buscá una herramienta</label><input id="toolSearch" type="search" placeholder="Ej.: unir PDF, transcribir, rotar…" autocomplete="off"><p id="searchCount" class="note" role="status" aria-live="polite"></p><div id="searchResults" class="search-results"></div><p class="note">Marcá con ☆ las herramientas que usás más. Se guardan en este dispositivo.</p></dialog>
 
 <script type="module" src="./app.js"></script>
 <script type="module" src="./documents.js?v=usability-1"></script>
 <script type="module" src="./pdf-split.js?v=usability-1"></script>
 
-<script type="module" src="./ui.js?v=usability-1"></script><script type="module" src="./pdf-tools.js?v=usability-1"></script><script type="module" src="./pdf-edit.js?v=usability-1"></script><script type="module" src="./speech.js"></script><script type="module" src="./pwa.js"></script></body></html>
+<script type="module" src="./ui.js?v=usability-1"></script><script type="module" src="./pdf-tools.js?v=usability-1"></script><script type="module" src="./pdf-edit.js?v=usability-1"></script><script type="module" src="./speech.js"></script><script type="module" src="./images.js"></script><script type="module" src="./pdf-extra.js"></script><script type="module" src="./scan.js"></script><script type="module" src="./media.js"></script><script type="module" src="./utils.js"></script><script type="module" src="./pwa.js"></script></body></html>

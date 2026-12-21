@@ -11,3 +11,20 @@ dialog{box-sizing:border-box;width:min(640px,calc(100% - 24px));max-height:90dvh
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#a8bf91;--accent-ink:#17201d;--accent-soft:#293b2e}}
 .cajito-brand{display:flex;align-items:center;gap:10px;min-width:0;color:var(--fg)}.cajito-brand img{flex:none;width:44px;height:44px}.cajito-brand .unit{font-size:inherit;vertical-align:baseline;margin:0;font-family:inherit}
 @media(max-width:380px){.app-header{gap:8px}.cajito-brand{gap:6px;font-size:1.65rem}.cajito-brand img{width:34px;height:34px}.theme-toggle{padding-inline:10px}}
+
+/* Herramientas nuevas */
+.checker{align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#d9dedc 0 25%,#fff 0 50%) 0 0/20px 20px}
+.checker img{display:block;max-width:100%;max-height:480px}
+.sign-pad{width:100%;max-width:600px;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;cursor:crosshair}
+.page-preview{max-width:100%;overflow:auto}
+.page-preview canvas{display:block;max-width:100%;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.scan-stage canvas{display:block;max-width:100%;max-height:70dvh;border:1px solid var(--line);border-radius:8px;touch-action:none}
+.qr-canvas{width:240px;height:240px;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#fff}
+#trimPlayer,#gifPlayer{width:100%;max-height:320px;background:#000;border-radius:10px}
+#gifPreview{max-width:100%;border-radius:8px;border:1px solid var(--line);align-self:flex-start}
+.file-item img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.file-item .grow{flex:1}
+input[type=password]{box-sizing:border-box;max-width:100%;font:inherit;font-size:16px;min-height:44px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+input[type=range]{width:100%;max-width:320px;accent-color:var(--accent)}
+.workspace select{font-family:inherit}
+a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-align:center}
