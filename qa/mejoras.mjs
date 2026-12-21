@@ -121,7 +121,7 @@ try {
     const flag = await page.evaluate(() => JSON.parse(localStorage.getItem('cajito-offline') || '{}'));
     assert.ok(flag.app, 'no quedó marcado como guardado');
     assert.match(await page.locator('#offlineList li').first().innerText(), /Guardado hoy/);
-    const vendor = await page.evaluate(async () => (await (await caches.open('cajito-pwa-4-vendor')).keys()).length);
+    const vendor = await page.evaluate(async () => (await (await caches.open('cajito-pwa-5-vendor')).keys()).length);
     assert.ok(vendor >= 13, 'faltan librerías en la caché: ' + vendor);
     await page.locator('#offlineClose').click();
   });
@@ -161,7 +161,7 @@ try {
   await step('el inglés traduce la página, los mensajes y la búsqueda, y se puede volver al español', async () => {
     await page.evaluate(() => localStorage.clear());
     await page.goto(url + '#merge'); await page.reload();
-    await page.locator('#langToggle').click();
+    await page.locator('#langToggle').selectOption('en');
     await page.waitForFunction(() => document.documentElement.lang === 'en');
     assert.equal(await page.locator('#themeToggle').innerText(), '☾ Dark');
     assert.equal(await page.locator('#title-merge').innerText(), 'Merge several PDFs');
@@ -178,15 +178,44 @@ try {
     // Se recuerda al recargar.
     await page.reload();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
-    assert.equal(await page.locator('#langToggle').innerText(), 'ES');
+    assert.equal(await page.locator('#langToggle').inputValue(), 'en');
     await page.evaluate(() => { document.getElementById('mergeStatus').textContent = 'Procesando 2 de 5 · a.pdf…'; });
     await page.waitForFunction(() => document.getElementById('mergeStatus').textContent === 'Processing 2 of 5 · a.pdf…');
     // Y se vuelve al español sin recargar.
-    await page.locator('#langToggle').click();
+    await page.locator('#langToggle').selectOption('es');
     await page.waitForFunction(() => document.documentElement.lang === 'es-UY');
     assert.equal(await page.locator('#title-merge').innerText(), 'Uní varios PDF');
     assert.equal(await page.locator('#themeToggle').innerText(), '☾ Oscuro');
     assert.equal(await page.locator('#mergeStatus').innerText(), 'Procesando 2 de 5 · a.pdf…');
+  });
+
+  await step('el portugués traduce la página y los mensajes, se pasa de un idioma a otro sin recargar y se recuerda', async () => {
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(url + '#merge'); await page.reload();
+    await page.locator('#langToggle').selectOption('pt');
+    await page.waitForFunction(() => document.documentElement.lang === 'pt-BR');
+    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Escuro');
+    assert.equal(await page.locator('#title-merge').innerText(), 'Junte vários PDF');
+    assert.match(await page.locator('#openSearch').getAttribute('aria-label'), /^Trocar de ferramenta\. Atual: Juntar PDF$/);
+    await page.evaluate(() => { document.getElementById('mergeStatus').textContent = 'Procesando 2 de 5 · a.pdf…'; });
+    await page.waitForFunction(() => document.getElementById('mergeStatus').textContent === 'Processando 2 de 5 · a.pdf…');
+    await page.locator('#openSearch').click();
+    await page.locator('#toolSearch').fill('juntar');
+    assert.match(await page.locator('#searchResults .search-result').first().innerText(), /Juntar PDF/);
+    await page.locator('#closeSearch').click();
+    // De portugués a inglés directo, sin pasar por el español.
+    await page.locator('#langToggle').selectOption('en');
+    await page.waitForFunction(() => document.documentElement.lang === 'en');
+    assert.equal(await page.locator('#title-merge').innerText(), 'Merge several PDFs');
+    await page.locator('#langToggle').selectOption('pt');
+    await page.waitForFunction(() => document.documentElement.lang === 'pt-BR');
+    await page.reload();
+    await page.waitForFunction(() => document.documentElement.lang === 'pt-BR');
+    assert.equal(await page.locator('#langToggle').inputValue(), 'pt');
+    assert.equal(await page.locator('#title-merge').innerText(), 'Junte vários PDF');
+    await page.locator('#langToggle').selectOption('es');
+    await page.waitForFunction(() => document.documentElement.lang === 'es-UY');
+    assert.equal(await page.locator('#title-merge').innerText(), 'Uní varios PDF');
   });
 
   await step('sin errores de consola ni de CSP', async () => assert.deepEqual(errors, []));

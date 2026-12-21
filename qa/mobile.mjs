@@ -14,14 +14,14 @@ try {
   await mkdir('qa-artifacts', { recursive: true });
   for (const [engine, profiles] of engines) {
     const browser = await engine.launch({ headless: true });
-    for (const profile of profiles) for (const lang of ['es', 'en']) {
+    for (const profile of profiles) for (const lang of ['es', 'en', 'pt']) {
       const context = await browser.newContext({ ...devices[profile], serviceWorkers: 'block' });
       await context.addInitScript(l => localStorage.setItem('cajito-lang', l), lang);
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(url, { waitUntil: 'load' });
-      if (lang === 'en') await page.waitForFunction(() => document.documentElement.lang === 'en');
+      if (lang !== 'es') await page.waitForFunction(l => document.documentElement.lang === (l === 'en' ? 'en' : 'pt-BR'), lang);
       for (const tool of tools) {
         const label = profile + ' ' + lang + ' ' + tool.id;
         try {
