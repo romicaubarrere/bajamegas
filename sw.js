@@ -1,6 +1,6 @@
 // Service worker de Cajito: permite instalarla y usarla sin conexión.
 // Al cambiar archivos de vendor/ o la lista SHELL, subí VERSION para renovar la caché.
-const VERSION = 'cajito-pwa-3';
+const VERSION = 'cajito-pwa-4';
 const SHELL_CACHE = VERSION + '-shell';
 const VENDOR_CACHE = VERSION + '-vendor';
 const RUNTIME_CACHE = 'cajito-runtime';
