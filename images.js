@@ -82,79 +82,86 @@ batchTool('heic', async file => {
   return { blob, name: withExtension(file.name, out.ext) };
 }, 'fotos-convertidas.zip', n => n > 1 ? 'Convertir ' + n + ' fotos' : 'Convertir');
 
-// Texto de una foto (OCR con Tesseract, el mismo motor que los PDF escaneados)
+// Texto de una foto (OCR con Tesseract, el mismo motor que los PDF escaneados). Acepta una o varias imágenes.
 {
-  let file = null, worker = null, cancelled = false;
+  let files = [], worker = null, cancelled = false;
   const status = text => $('imgtextStatus').textContent = text;
+  const baseName = () => files.length === 1 ? files[0].name : 'textos.txt';
+  const describe = () => $('imgtextName').textContent = files.length === 0 ? 'Todavía no elegiste una imagen.' : files.length === 1 ? files[0].name + ' · ' + formatBytes(files[0].size) : files.length + ' imágenes elegidas.';
   $('imgtextFile').onchange = () => {
-    file = $('imgtextFile').files[0] || null; $('imgtextFile').value = '';
-    $('imgtextName').textContent = file ? file.name + ' · ' + formatBytes(file.size) : 'Todavía no elegiste una imagen.';
-    $('imgtextGo').disabled = !file; $('imgtextResult').hidden = true; status('');
+    files = [...files, ...$('imgtextFile').files].slice(0, MAX_FILES); $('imgtextFile').value = '';
+    describe(); $('imgtextGo').disabled = !files.length; $('imgtextResult').hidden = true; status('');
   };
   $('imgtextCancel').onclick = () => { cancelled = true; worker?.terminate().catch(() => {}); worker = null; status('Cancelado.'); };
   $('imgtextGo').onclick = async () => {
-    if (!file) return;
+    if (!files.length) return;
     cancelled = false; $('imgtextGo').disabled = true; $('imgtextCancel').hidden = false; $('imgtextResult').hidden = true;
-    let canvas = null;
+    const total = files.length, parts = [];
+    let index = 0;
     try {
-      status('Preparando la imagen…');
-      const bitmap = await decodeImage(file), size = fitSize(bitmap.width, bitmap.height, 3000);
-      canvas = document.createElement('canvas'); canvas.width = size.width; canvas.height = size.height;
-      const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size.width, size.height);
-      ctx.drawImage(bitmap, 0, 0, size.width, size.height); bitmap.close?.();
       status('Cargando el motor de OCR… La primera vez puede demorar.');
       await script('./vendor/tesseract.min.js');
       const language = $('imgtextLanguage').value;
       worker = await window.Tesseract.createWorker(language.split('+'), 1, {
         workerPath: new URL('./vendor/tesseract.worker.min.js', location.href).href, workerBlobURL: false,
         corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
-        logger: m => { if (m.status === 'recognizing text' && !cancelled) status('Leyendo el texto · ' + Math.round(m.progress * 100) + '%'); }
+        logger: m => { if (m.status === 'recognizing text' && !cancelled) status('Leyendo el texto · ' + (total > 1 ? 'imagen ' + (index + 1) + ' de ' + total + ' · ' : '') + Math.round(((index + m.progress) / total) * 100) + '%'); }
       });
-      if (cancelled) return;
-      const { data } = await worker.recognize(canvas);
-      if (cancelled) return;
-      const text = (data.text || '').replace(/\n{3,}/g, '\n\n').trim();
+      for (; index < total; index++) {
+        if (cancelled) return;
+        let canvas = null;
+        try {
+          status(total > 1 ? 'Preparando la imagen ' + (index + 1) + ' de ' + total + '…' : 'Preparando la imagen…');
+          const bitmap = await decodeImage(files[index]), size = fitSize(bitmap.width, bitmap.height, 3000);
+          canvas = document.createElement('canvas'); canvas.width = size.width; canvas.height = size.height;
+          const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size.width, size.height);
+          ctx.drawImage(bitmap, 0, 0, size.width, size.height); bitmap.close?.();
+          const { data } = await worker.recognize(canvas);
+          if (cancelled) return;
+          parts.push({ name: files[index].name, text: (data.text || '').replace(/\n{3,}/g, '\n\n').trim() });
+        } finally { if (canvas) canvas.width = canvas.height = 0; }
+      }
+      const text = parts.length === 1 ? parts[0].text : parts.map(part => '=== ' + part.name + ' ===\n' + part.text).join('\n\n');
       $('imgtextOutput').value = text;
       $('imgtextResult').hidden = false;
-      setDownload($('imgtextDownload'), new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }), withExtension(file.name, 'txt'));
-      status(text ? 'Listo. Revisá el texto: el OCR puede confundir algunas letras.' : 'No se encontró texto. Probá con una foto más nítida o con otro idioma.');
+      setDownload($('imgtextDownload'), new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }), withExtension(baseName(), 'txt'));
+      status(parts.some(part => part.text) ? 'Listo. Revisá el texto: el OCR puede confundir algunas letras.' : 'No se encontró texto. Probá con una foto más nítida o con otro idioma.');
     } catch (error) {
       if (!cancelled) status(error.message || 'No se pudo leer la imagen.');
     } finally {
       await worker?.terminate().catch(() => {}); worker = null;
-      if (canvas) canvas.width = canvas.height = 0;
-      $('imgtextGo').disabled = !file; $('imgtextCancel').hidden = true;
+      $('imgtextGo').disabled = !files.length; $('imgtextCancel').hidden = true;
     }
   };
   $('imgtextCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('imgtextOutput').value); status('Copiado.'); }
     catch { $('imgtextOutput').select(); status('Seleccioné el texto: copialo con Ctrl+C o mantené apretado.'); }
   };
-  $('imgtextOutput').oninput = () => setDownload($('imgtextDownload'), new Blob([$('imgtextOutput').value + '\n'], { type: 'text/plain;charset=utf-8' }), withExtension(file?.name || 'texto', 'txt'));
+  $('imgtextOutput').oninput = () => setDownload($('imgtextDownload'), new Blob([$('imgtextOutput').value + '\n'], { type: 'text/plain;charset=utf-8' }), withExtension(baseName() || 'texto', 'txt'));
 }
 
-// Quitar fondo (modelo de segmentación en un worker, con Transformers.js)
+// Quitar fondo (modelo de segmentación en un worker, con Transformers.js). Acepta una o varias imágenes.
 {
-  let file = null, worker = null, previewUrl = null;
+  let files = [], worker = null, previewUrl = null, running = false;
   const status = text => $('bgStatus').textContent = text;
   const notes = {
     person: 'Descarga un modelo de unos 7 MB la primera vez (MODNet, pensado para retratos).',
-    object: 'Descarga un modelo de unos 45 MB la primera vez (RMBG-1.4 de BRIA AI: su licencia permite solo uso no comercial).'
+    object: 'Descarga un modelo de unos 45 MB la primera vez (RMBG-1.4 de BRIA AI). Atención: su licencia permite solo uso no comercial.'
   };
-  $('bgModel').onchange = () => $('bgModelNote').textContent = notes[$('bgModel').value];
+  const syncNote = () => { $('bgModelNote').textContent = notes[$('bgModel').value]; $('bgModelNote').classList.toggle('warn', $('bgModel').value === 'object'); };
+  $('bgModel').onchange = syncNote; syncNote();
+  const describe = () => $('bgName').textContent = files.length === 0 ? 'Todavía no elegiste una imagen.' : files.length === 1 ? files[0].name + ' · ' + formatBytes(files[0].size) : files.length + ' imágenes elegidas.';
   $('bgFile').onchange = () => {
-    file = $('bgFile').files[0] || null; $('bgFile').value = '';
-    $('bgName').textContent = file ? file.name + ' · ' + formatBytes(file.size) : 'Todavía no elegiste una imagen.';
-    $('bgGo').disabled = !file; clearDownload($('bgDownload')); $('bgPreviewWrap').hidden = true; status('');
+    files = [...files, ...$('bgFile').files].slice(0, MAX_FILES); $('bgFile').value = '';
+    describe(); $('bgGo').disabled = !files.length; clearDownload($('bgDownload')); $('bgPreviewWrap').hidden = true; status('');
   };
   const stop = () => { worker?.terminate(); worker = null; };
-  $('bgCancel').onclick = () => { stop(); status('Cancelado.'); $('bgCancel').hidden = true; $('bgGo').disabled = !file; };
-  $('bgGo').onclick = async () => {
-    if (!file) return;
-    $('bgGo').disabled = true; $('bgCancel').hidden = false; clearDownload($('bgDownload')); $('bgPreviewWrap').hidden = true;
+  $('bgCancel').onclick = () => { stop(); running = false; status('Cancelado.'); $('bgCancel').hidden = true; $('bgGo').disabled = !files.length; };
+  // Una imagen sin fondo: devuelve el archivo listo y su nombre.
+  async function removeBackground(file, label) {
     let canvas = null;
     try {
-      status('Preparando la imagen…');
+      status(label + 'Preparando la imagen…');
       const bitmap = await decodeImage(file), size = fitSize(bitmap.width, bitmap.height, 2048);
       canvas = document.createElement('canvas'); canvas.width = size.width; canvas.height = size.height;
       canvas.getContext('2d').drawImage(bitmap, 0, 0, size.width, size.height); bitmap.close?.();
@@ -162,7 +169,7 @@ batchTool('heic', async file => {
       worker ??= new Worker(new URL('./bg-worker.js', import.meta.url), { type: 'module' });
       const result = await new Promise((resolve, reject) => {
         worker.onmessage = ({ data }) => {
-          if (data.type === 'status') status(data.text);
+          if (data.type === 'status') status(label + data.text);
           else if (data.type === 'result') resolve(data);
           else if (data.type === 'error') reject(new Error(data.message));
         };
@@ -170,8 +177,7 @@ batchTool('heic', async file => {
         worker.postMessage({ blob: input, model: $('bgModel').value });
       });
       const out = document.createElement('canvas'); out.width = result.width; out.height = result.height;
-      const octx = out.getContext('2d');
-      octx.putImageData(new ImageData(new Uint8ClampedArray(result.data), result.width, result.height), 0, 0);
+      out.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(result.data), result.width, result.height), 0, 0);
       let blob, name;
       if ($('bgBackground').value === 'white') {
         const white = document.createElement('canvas'); white.width = out.width; white.height = out.height;
@@ -179,16 +185,27 @@ batchTool('heic', async file => {
         blob = await canvasBlob(white, 'image/jpeg', 0.92); name = withExtension(file.name, 'jpg', '-sin-fondo'); white.width = 0;
       } else { blob = await canvasBlob(out, 'image/png'); name = withExtension(file.name, 'png', '-sin-fondo'); }
       out.width = 0;
+      return { blob, name };
+    } finally { if (canvas) canvas.width = canvas.height = 0; }
+  }
+  $('bgGo').onclick = async () => {
+    if (!files.length || running) return;
+    running = true; $('bgGo').disabled = true; $('bgCancel').hidden = false; clearDownload($('bgDownload')); $('bgPreviewWrap').hidden = true;
+    const results = [];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        results.push(await removeBackground(files[i], files.length > 1 ? 'Imagen ' + (i + 1) + ' de ' + files.length + ' · ' : ''));
+      }
+      const last = results[results.length - 1];
       if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(blob); $('bgPreview').src = previewUrl; $('bgPreviewWrap').hidden = false;
-      setDownload($('bgDownload'), blob, name);
-      status('Listo · ' + formatBytes(blob.size) + '. Revisá los bordes: el pelo y los objetos transparentes pueden quedar imperfectos.');
+      previewUrl = URL.createObjectURL(last.blob); $('bgPreview').src = previewUrl; $('bgPreviewWrap').hidden = false;
+      await deliver($('bgDownload'), results, 'sin-fondo.zip');
+      status('Listo' + (results.length > 1 ? ' · ' + results.length + ' imágenes en un ZIP' : ' · ' + formatBytes(last.blob.size)) + '. Revisá los bordes: el pelo y los objetos transparentes pueden quedar imperfectos.');
     } catch (error) {
       if (worker || !/Cancel/.test(error.message)) status(error.message || 'No se pudo quitar el fondo.');
       stop();
     } finally {
-      if (canvas) canvas.width = canvas.height = 0;
-      $('bgCancel').hidden = true; $('bgGo').disabled = !file;
+      running = false; $('bgCancel').hidden = true; $('bgGo').disabled = !files.length;
     }
   };
 }

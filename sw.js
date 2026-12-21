@@ -1,10 +1,11 @@
 // Service worker de Cajito: permite instalarla y usarla sin conexión.
 // Al cambiar archivos de vendor/ o la lista SHELL, subí VERSION para renovar la caché.
-const VERSION = 'cajito-pwa-2';
+const VERSION = 'cajito-pwa-3';
 const SHELL_CACHE = VERSION + '-shell';
 const VENDOR_CACHE = VERSION + '-vendor';
 const RUNTIME_CACHE = 'cajito-runtime';
-const KEEP = [SHELL_CACHE, VENDOR_CACHE, RUNTIME_CACHE];
+const SHARE_CACHE = 'cajito-share'; // archivos recibidos desde "Compartir", hasta que la página los reparte
+const KEEP = [SHELL_CACHE, VENDOR_CACHE, RUNTIME_CACHE, SHARE_CACHE];
 
 // Lo mínimo para abrir la app sin conexión. Se descarga al visitar la página.
 const SHELL = [
@@ -15,7 +16,9 @@ const SHELL = [
   'pdf-tools.js', 'pdf-tools-core.js', 'pdf-edit.js', 'pdf-edit-core.js', 'pdf-split.js', 'pdf-split-core.js',
   'speech.js', 'speech-core.js', 'speech-worker.js',
   'tool-kit.js', 'utils-core.js', 'utils.js', 'image-core.js', 'images.js', 'bg-worker.js',
-  'pdf-extra-core.js', 'pdf-extra.js', 'scan-core.js', 'scan.js', 'media-core.js', 'media.js'
+  'pdf-extra-core.js', 'pdf-extra.js', 'scan-core.js', 'scan.js', 'media-core.js', 'media.js',
+  'share-core.js', 'share.js', 'progress.js', 'offline-core.js', 'offline.js', 'prefetch-worker.js',
+  'i18n.js', 'i18n-core.js', 'i18n-en.js'
 ];
 
 // Librerías pesadas (unos 9 MB). Se guardan al usarlas por primera vez, o todas juntas
@@ -54,6 +57,26 @@ async function warmVendor() {
       const response = await fetch(url, { cache: 'reload' });
       if (response.ok) await cache.put(url, response);
     } catch { /* sin conexión: se reintenta en la próxima apertura */ }
+  }
+  for (const client of await self.clients.matchAll()) client.postMessage({ type: 'vendor-ready' });
+}
+
+// Recibe archivos desde el menú "Compartir" del celular (share_target del manifest) y vuelve a la app.
+async function handleShare(request) {
+  try {
+    const form = await request.formData();
+    const files = form.getAll('files').filter(item => typeof item !== 'string');
+    const cache = await caches.open(SHARE_CACHE);
+    for (const old of await cache.keys()) await cache.delete(old);
+    let index = 0;
+    for (const file of files) {
+      await cache.put(scoped('__share/' + index++), new Response(file, {
+        headers: { 'content-type': file.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) }
+      }));
+    }
+    return Response.redirect(scoped('./?compartido=' + files.length), 303);
+  } catch {
+    return Response.redirect(scoped('./'), 303);
   }
 }
 
@@ -117,6 +140,7 @@ async function staleWhileRevalidate(event) {
 
 self.addEventListener('fetch', event => {
   const { request } = event;
+  if (request.method === 'POST' && request.url === scoped('share-target')) { event.respondWith(handleShare(request)); return; }
   if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {

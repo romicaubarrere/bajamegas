@@ -25,5 +25,10 @@ export const tools=[
  {id:'kobo',name:'Enviar al Kobo',category:'reader',group:'Kobo',detail:'Guía para enviar desde el celular',keywords:'transferir lector epub bookdrop'}
 ];
 export const normalize=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-export function searchTools(query){const words=normalize(query).trim().split(/\s+/).filter(Boolean);return tools.filter(tool=>words.every(word=>normalize(tool.name+' '+tool.group+' '+tool.detail+' '+tool.keywords).includes(word)));}
+export function searchTools(query,translate=text=>text){const words=normalize(query).trim().split(/\s+/).filter(Boolean);return tools.filter(tool=>{const text=normalize(tool.name+' '+tool.group+' '+tool.detail+' '+tool.keywords+' '+translate(tool.name)+' '+translate(tool.group)+' '+translate(tool.detail));return words.every(word=>text.includes(word));});}
 export function validFavorites(value){return Array.isArray(value)?[...new Set(value.filter(id=>tools.some(t=>t.id===id)))]:['document','speech','merge'];}
+export const MAX_RECENTS=4;
+export function validRecents(value){return Array.isArray(value)?[...new Set(value.filter(id=>tools.some(t=>t.id===id)))].slice(0,MAX_RECENTS):[];}
+export function pushRecent(list,id){return validRecents([id,...list.filter(item=>item!==id)]);}
+// Accesos rápidos: primero los favoritos, después los últimos usados que no sean favoritos.
+export function quickTools(favorites,recents,limit=6){const ids=[...new Set([...favorites,...recents.filter(id=>!favorites.includes(id))])].slice(0,limit);return ids.map(id=>tools.find(t=>t.id===id)).filter(Boolean);}
