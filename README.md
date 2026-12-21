@@ -17,6 +17,18 @@ Elegí un video, indicá el tamaño objetivo en MB y descargá la versión compr
 - La entrada debe poder reproducirse en el navegador. Algunos videos HEVC requieren Safari o una conversión previa.
 - Los videos no se envían a servidores. La página carga tipografías de Google Fonts.
 
+## Instalar en el celular
+
+Cajito es una app web instalable (PWA). Abrí romicaubarrere.github.io/bajamegas y elegí:
+
+- Android (Chrome): menú ⋮ → «Instalar app» o «Agregar a la pantalla principal».
+- iPhone o iPad (Safari): Compartir → «Agregar a inicio».
+- Computadora (Chrome o Edge): ícono de instalar en la barra de direcciones.
+
+Instalada, abre en su propia ventana y funciona sin conexión para compresión de video, conversión de documentos y herramientas de PDF. La primera vez que se abre instalada, con conexión, guarda las librerías de `vendor/` (unos 4,7 MB). El OCR y la transcripción necesitan conexión para descargar sus motores y modelos.
+
+`sw.js` guarda el código propio con prioridad de red (cada versión publicada llega en la siguiente apertura) y las librerías de `vendor/` con prioridad de caché. Si cambiás algo en `vendor/` o agregás un archivo que la app carga, sumalo a las listas de `sw.js` y subí `VERSION`; `tests/pwa.test.js` avisa si falta alguno.
+
 ## GitHub Pages
 
 Publicá desde `main`, carpeta `/ (root)`, en **Settings → Pages → Deploy from a branch**. No necesita compilación, dependencias ni backend.
