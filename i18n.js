@@ -1,4 +1,4 @@
-// Idioma de Cajito: español por defecto; el inglés se carga solo si se elige.
+// Idioma de Cajito: español por defecto; el inglés y el portugués se cargan solo si se eligen.
 // Traduce los textos de la página (y los mensajes que aparecen mientras se usa) con un diccionario,
 // y guarda el texto original para poder volver al español sin recargar.
 import { makeTranslator, validLang } from './i18n-core.js';
@@ -54,11 +54,14 @@ function revert(root) {
 }
 
 const original = { title: document.title };
+const HTML_LANG = { es: 'es-UY', en: 'en', pt: 'pt-BR' };
+const TITLES = { en: 'Cajito | Convert, transcribe and organize your files', pt: 'Cajito | Converta, transcreva e organize seus arquivos' };
+const LABELS = { es: 'Idioma', en: 'Language', pt: 'Idioma' };
 function chrome() {
-  document.documentElement.lang = lang === 'en' ? 'en' : 'es-UY';
-  document.title = lang === 'en' ? translate(original.title) !== original.title ? translate(original.title) : 'Cajito | Convert, transcribe and organize your files' : original.title;
-  const button = document.getElementById('langToggle');
-  if (button) { button.textContent = lang === 'en' ? 'ES' : 'EN'; button.setAttribute('aria-label', lang === 'en' ? 'Cambiar a español' : 'Switch to English'); button.setAttribute('lang', lang === 'en' ? 'es' : 'en'); }
+  document.documentElement.lang = HTML_LANG[lang];
+  document.title = lang === 'es' ? original.title : translate(original.title) !== original.title ? translate(original.title) : TITLES[lang];
+  const select = document.getElementById('langToggle');
+  if (select) { select.value = lang; select.setAttribute('aria-label', LABELS[lang]); }
 }
 
 function start() {
@@ -85,19 +88,21 @@ function stop() {
 async function setLang(next) {
   lang = validLang(next);
   try { localStorage.setItem(KEY, lang); } catch { /* sin almacenamiento */ }
-  if (lang === 'en') {
-    const { EN, PATTERNS } = await import('./i18n-en.js');
-    translate = makeTranslator(EN, PATTERNS);
+  stop();
+  if (lang === 'es') translate = text => text;
+  else {
+    const module = await import('./i18n-' + lang + '.js');
+    translate = makeTranslator(module[lang.toUpperCase()], module.PATTERNS);
     start();
-  } else { stop(); translate = text => text; }
+  }
   chrome();
   // Para que la lista de herramientas y los accesos rápidos se redibujen en el idioma nuevo.
   dispatchEvent(new CustomEvent('cajito-lang', { detail: lang }));
 }
 
 function init() {
-  document.getElementById('langToggle')?.addEventListener('click', () => setLang(lang === 'en' ? 'es' : 'en'));
+  document.getElementById('langToggle')?.addEventListener('change', event => setLang(event.target.value));
   chrome();
-  if (lang === 'en') setLang('en');
+  if (lang !== 'es') setLang(lang);
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', init); else init();

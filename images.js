@@ -1,9 +1,11 @@
 // Herramientas de imágenes: comprimir fotos, HEIC a JPG, texto de una foto y quitar fondo.
-import { $, tick, isAbort, script, setDownload, clearDownload, zipLib, decodeImage, heicToBlob, canvasBlob, renderFiles } from './tool-kit.js';
+import { $, tick, isAbort, script, setDownload, clearDownload, zipLib, decodeImage, heicToBlob, canvasBlob, renderFiles, looksHeic } from './tool-kit.js';
 import { fitSize, sameFormat, quality, OUTPUT_TYPES } from './image-core.js';
 import { formatBytes, sizeChange, withExtension, uniqueNames } from './utils-core.js';
+import { isJpeg, readJpegMeta, describeMeta, stripJpeg, needsRedraw } from './exif-core.js';
 
 const MAX_FILES = 200;
+const tx = text => window.cajitoI18n?.t(text) ?? text;
 
 // Entrega uno o varios resultados: un archivo suelto o un ZIP.
 async function deliver(link, results, zipName) {
@@ -37,14 +39,14 @@ function batchTool(id, process, zipName, buttonLabel) {
         status('Procesando ' + (i + 1) + ' de ' + files.length + ' · ' + files[i].name + '…');
         const result = await process(files[i], signal);
         results.push(result);
-        lines.push(files[i].name + ': ' + formatBytes(files[i].size) + ' → ' + formatBytes(result.blob.size) + (result.kept ? ' (se dejó la original, ya era liviana)' : ' (' + sizeChange(files[i].size, result.blob.size) + ')'));
+        lines.push(result.note ? files[i].name + ': ' + result.note : files[i].name + ': ' + formatBytes(files[i].size) + ' → ' + formatBytes(result.blob.size) + (result.kept ? ' (' + tx('se dejó la original, ya era liviana') + ')' : ' (' + sizeChange(files[i].size, result.blob.size) + ')'));
         await tick();
       }
       signal.throwIfAborted();
       if (results.length > 1) status('Armando el ZIP…');
       await deliver(link, results, zipName);
       const before = files.reduce((t, f) => t + f.size, 0), after = results.reduce((t, r) => t + r.blob.size, 0);
-      status('Listo. ' + (results.length > 1 ? 'En total: ' + formatBytes(before) + ' → ' + formatBytes(after) + ' (' + sizeChange(before, after) + ').\n' : '') + lines.join('\n'));
+      status(tx('Listo.') + ' ' + (results.length > 1 ? tx('En total:') + ' ' + formatBytes(before) + ' → ' + formatBytes(after) + ' (' + sizeChange(before, after) + ').\n' : '') + lines.join('\n'));
     } catch (error) {
       status(isAbort(error) ? 'Cancelado.' : (error.message || 'No se pudo procesar.'));
     } finally {
@@ -81,6 +83,33 @@ batchTool('heic', async file => {
   const blob = await heicToBlob(file, out.mime, 0.92).catch(() => { throw new Error('No se pudo abrir ' + file.name + '. ¿Es una foto HEIC?'); });
   return { blob, name: withExtension(file.name, out.ext) };
 }, 'fotos-convertidas.zip', n => n > 1 ? 'Convertir ' + n + ' fotos' : 'Convertir');
+
+// Quitar los datos ocultos de las fotos (ubicación, cámara, fecha) sin cambiar la imagen.
+batchTool('exif', async file => {
+  const heic = await looksHeic(file);
+  const bytes = heic ? null : new Uint8Array(await file.arrayBuffer());
+  let meta = null;
+  if (bytes && isJpeg(bytes)) { try { meta = readJpegMeta(bytes); } catch { throw new Error('No se pudo leer ' + file.name + '. Puede estar dañada.'); } }
+  const found = meta ? describeMeta(meta, tx) : [];
+  const said = found.length ? tx('se sacó') + ' ' + found.join(', ') : meta ? tx('no tenía datos ocultos') : tx('se sacaron los datos ocultos');
+  // JPG derecho: se le quitan los bloques de datos y la imagen queda idéntica.
+  if (meta && !needsRedraw(meta)) {
+    const { bytes: clean } = stripJpeg(bytes);
+    return { blob: new Blob([clean], { type: 'image/jpeg' }), name: withExtension(file.name, 'jpg', '-sin-datos'), note: said + '.' };
+  }
+  // Fotos giradas por EXIF, PNG, WebP y HEIC: se vuelven a dibujar, que no conserva ningún dato oculto.
+  const bitmap = await decodeImage(file), canvas = document.createElement('canvas');
+  try {
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const type = heic || meta || /jpe?g/i.test(file.type) ? 'image/jpeg' : /webp/i.test(file.type) ? 'image/webp' : 'image/png';
+    const ctx = canvas.getContext('2d');
+    if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    ctx.drawImage(bitmap, 0, 0);
+    let blob = await canvasBlob(canvas, type, 0.95);
+    const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+    return { blob, name: withExtension(file.name, ext, '-sin-datos'), note: said + '.' };
+  } finally { bitmap.close?.(); canvas.width = canvas.height = 0; }
+}, 'fotos-sin-datos.zip', n => n > 1 ? 'Limpiar ' + n + ' fotos' : n === 1 ? 'Limpiar foto' : 'Limpiar fotos');
 
 // Texto de una foto (OCR con Tesseract, el mismo motor que los PDF escaneados). Acepta una o varias imágenes.
 {

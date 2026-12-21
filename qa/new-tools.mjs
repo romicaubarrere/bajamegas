@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+import { withExif } from './fixtures/exif-jpeg.mjs';
+import { readJpegMeta } from '../exif-core.js';
 const server = spawn('python3', ['-m', 'http.server', '4176', '--bind', '127.0.0.1'], { stdio: 'ignore' });
 const url = 'http://127.0.0.1:4176/';
 const real = process.env.REAL_ENGINES === '1' || process.env.CI === 'true';
@@ -274,6 +276,75 @@ try {
     });
   } else console.log('SKIP OCR y quitar fondo: necesitan descargar motores (REAL_ENGINES=1)');
 
+
+  await step('quitar datos de fotos', async () => {
+    await open('exif');
+    const plain = await image(400, 300, 'image/jpeg'), tagged = Buffer.from(withExif(plain, {}));
+    assert.equal(readJpegMeta(tagged).gps, true);
+    await page.locator('#exifFile').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: tagged });
+    await page.locator('#exifGo').click();
+    const clean = await download(page.locator('#exifDownload'));
+    assert.equal(clean.name, 'foto-sin-datos.jpg');
+    const meta = readJpegMeta(clean.bytes);
+    assert.equal(meta.exif, false); assert.equal(meta.gps, false);
+    const status = await page.locator('#exifStatus').innerText();
+    assert.match(status, /ubicación/); assert.match(status, /iPhone 14/);
+    assert.ok(clean.bytes.length < tagged.length, 'tiene que pesar menos');
+    // La imagen no se tocó: lo que queda es el original sin el bloque EXIF.
+    const sofAt = b => { for (let i = 2; i < b.length - 9; i++) if (b[i] === 0xFF && (b[i + 1] === 0xC0 || b[i + 1] === 0xC2)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; };
+    assert.deepEqual(sofAt(clean.bytes), [400, 300]);
+    // Foto girada por EXIF: se vuelve a dibujar derecha y sin datos.
+    await page.locator('#exifList .btn').first().click();
+    await page.locator('#exifFile').setInputFiles({ name: 'girada.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(withExif(plain, { orientation: 6 })) });
+    await page.locator('#exifGo').click();
+    const turned = await download(page.locator('#exifDownload'));
+    assert.equal(readJpegMeta(turned.bytes).exif, false);
+    assert.deepEqual(sofAt(turned.bytes), [300, 400]);
+    // PNG y varias a la vez.
+    await page.locator('#exifList .btn').first().click();
+    await page.locator('#exifFile').setInputFiles([{ name: 'a.png', mimeType: 'image/png', buffer: await image(200, 100) }, { name: 'b.jpg', mimeType: 'image/jpeg', buffer: tagged }]);
+    await page.locator('#exifGo').click();
+    const zip = await download(page.locator('#exifDownload'));
+    assert.match(zip.name, /\.zip$/); assert.equal(zip.bytes.subarray(0, 2).toString(), 'PK');
+  });
+
+  await step('completar formulario PDF', async () => {
+    const doc = await lib.PDFDocument.create(), page1 = doc.addPage([595, 842]), form = doc.getForm();
+    const name = form.createTextField('topmostSubform[0].nombre[0]'); name.addToPage(page1, { x: 50, y: 760, width: 250, height: 22 });
+    const accept = form.createCheckBox('acepto'); accept.addToPage(page1, { x: 50, y: 720, width: 18, height: 18 });
+    const country = form.createDropdown('pais'); country.addOptions(['Uruguay', 'Chile']); country.addToPage(page1, { x: 50, y: 680, width: 160, height: 22 });
+    const shift = form.createRadioGroup('turno'); shift.addOptionToPage('Mañana', page1, { x: 50, y: 640, width: 16, height: 16 }); shift.addOptionToPage('Tarde', page1, { x: 120, y: 640, width: 16, height: 16 });
+    const buffer = Buffer.from(await doc.save());
+    await open('forms');
+    await page.locator('#formsFile').setInputFiles({ name: 'solicitud.pdf', mimeType: 'application/pdf', buffer });
+    await page.locator('#formsFields .field').nth(3).waitFor();
+    assert.match(await page.locator('#formsStatus').innerText(), /4 campos/);
+    await page.getByLabel('nombre', { exact: true }).fill('😀');
+    await page.locator('#formsGo').click();
+    await page.locator('#formsStatus', { hasText: 'no admite' }).waitFor();
+    await page.getByLabel('nombre', { exact: true }).fill('Romina Núñez');
+    await page.getByLabel('acepto', { exact: true }).check();
+    await page.getByLabel('pais', { exact: true }).selectOption('Chile');
+    await page.getByLabel('turno', { exact: true }).selectOption('Tarde');
+    await page.locator('#formsGo').click();
+    const out = await download(page.locator('#formsDownload'));
+    assert.equal(out.name, 'solicitud-completado.pdf');
+    const filled = (await lib.PDFDocument.load(out.bytes)).getForm();
+    assert.equal(filled.getTextField('topmostSubform[0].nombre[0]').getText(), 'Romina Núñez');
+    assert.equal(filled.getCheckBox('acepto').isChecked(), true);
+    assert.deepEqual(filled.getDropdown('pais').getSelected(), ['Chile']);
+    assert.equal(filled.getRadioGroup('turno').getSelected(), 'Tarde');
+    await page.locator('#formsFlatten').check();
+    await page.locator('#formsGo').click();
+    const flat = await download(page.locator('#formsDownload'));
+    assert.equal((await lib.PDFDocument.load(flat.bytes)).getForm().getFields().length, 0);
+    assert.match((await pdfText(flat.bytes)).join(' '), /Romina/);
+    // Un PDF sin campos avisa.
+    await page.locator('#formsFile').setInputFiles(await pdfFile('plano.pdf'));
+    await page.locator('#formsStatus', { hasText: 'no tiene campos' }).waitFor();
+    assert.equal(await page.locator('#formsGo').isDisabled(), true);
+  });
+
   await step('sin errores de página ni de CSP', async () => assert.deepEqual(errors, []));
 
   // Celular: sin desborde horizontal y sin problemas de accesibilidad en los paneles nuevos.
@@ -281,7 +352,7 @@ try {
   for (const theme of ['light', 'dark']) {
     const mobile = await browser.newContext({ viewport: { width: 360, height: 760 }, colorScheme: theme, isMobile: true, hasTouch: true });
     page = await mobile.newPage(); await page.goto(url, { waitUntil: 'load' });
-    for (const id of ['photo', 'heic', 'imgtext', 'bg', 'sign', 'scan', 'protect', 'numbers', 'watermark', 'audio', 'trim', 'gif', 'qr', 'zip']) {
+    for (const id of ['photo', 'exif', 'heic', 'imgtext', 'bg', 'sign', 'scan', 'protect', 'numbers', 'watermark', 'forms', 'audio', 'trim', 'gif', 'qr', 'zip']) {
       await step('celular ' + theme + ' ' + id, async () => {
         await open(id);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'desborde horizontal');

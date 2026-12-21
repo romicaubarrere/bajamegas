@@ -20,20 +20,20 @@ export function kindOf(file) {
 
 // Herramientas posibles según el tipo de archivo, la más probable primero.
 const BY_KIND = {
-  pdf: ['compress', 'sign', 'split', 'edit', 'merge', 'protect', 'numbers', 'watermark', 'raster', 'document'],
-  image: ['photo', 'imgtext', 'bg', 'images', 'scan'],
-  heic: ['heic', 'photo', 'imgtext', 'bg'],
+  pdf: ['compress', 'forms', 'sign', 'split', 'edit', 'merge', 'protect', 'numbers', 'watermark', 'raster', 'document'],
+  image: ['photo', 'exif', 'imgtext', 'bg', 'images', 'scan'],
+  heic: ['heic', 'photo', 'exif', 'imgtext', 'bg'],
   audio: ['speech', 'trim'],
   video: ['speech', 'video', 'audio', 'trim', 'gif'],
   zip: ['zip'],
   doc: ['document']
 };
 // Herramientas que aceptan varios archivos a la vez.
-export const MULTIPLE = new Set(['merge', 'images', 'photo', 'heic', 'scan', 'zip']);
+export const MULTIPLE = new Set(['merge', 'images', 'photo', 'exif', 'heic', 'scan', 'zip']);
 export const FILE_INPUT = {
   document: 'docFile', merge: 'mergeFile', split: 'splitFile', edit: 'editFile', compress: 'compressFile', images: 'imagesFile',
-  raster: 'rasterFile', speech: 'speechFile', video: 'file', photo: 'photoFile', heic: 'heicFile', imgtext: 'imgtextFile',
-  bg: 'bgFile', sign: 'signFile', scan: 'scanFile', protect: 'protectFile', numbers: 'numbersFile', watermark: 'watermarkFile',
+  raster: 'rasterFile', speech: 'speechFile', video: 'file', photo: 'photoFile', exif: 'exifFile', heic: 'heicFile', imgtext: 'imgtextFile',
+  bg: 'bgFile', sign: 'signFile', scan: 'scanFile', protect: 'protectFile', numbers: 'numbersFile', watermark: 'watermarkFile', forms: 'formsFile',
   audio: 'audioFile', trim: 'trimFile', gif: 'gifFile', zip: 'zipFile'
 };
 

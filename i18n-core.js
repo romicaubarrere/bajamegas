@@ -16,5 +16,5 @@ export function makeTranslator(dictionary, patterns) {
   };
   return t;
 }
-export const LANGS = ['es', 'en'];
+export const LANGS = ['es', 'en', 'pt'];
 export const validLang = value => LANGS.includes(value) ? value : 'es';
