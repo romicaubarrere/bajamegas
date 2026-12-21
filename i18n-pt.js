@@ -594,7 +594,17 @@ export const PT = {
   "Cancelado. Lo que ya se descargó quedó guardado.": "Cancelado. O que já foi baixado ficou salvo.",
   "No se pudo descargar. Probá de nuevo con buena conexión.": "Não foi possível baixar. Tente de novo com uma boa conexão.",
   "Para guardar las herramientas, abrí Cajito desde la dirección publicada.": "Para salvar as ferramentas, abra o Cajito pelo endereço publicado.",
-  "Cajito no sabe qué hacer con este tipo de archivo.": "O Cajito não sabe o que fazer com este tipo de arquivo."
+  "Cajito no sabe qué hacer con este tipo de archivo.": "O Cajito não sabe o que fazer com este tipo de arquivo.",
+  "Tené Cajito siempre a mano": "Tenha o Cajito sempre à mão",
+  "En Safari, tocá Compartir y después “Agregar a inicio”. Así la abrís desde el ícono y funciona sin conexión.": "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Assim você abre pelo ícone e funciona sem conexão.",
+  "Instalala y la abrís desde el ícono, incluso sin conexión.": "Instale e abra pelo ícone, mesmo sem conexão.",
+  "En el menú del navegador, elegí “Instalar app” o “Agregar a la pantalla de inicio”.": "No menu do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.",
+  "Instalar": "Instalar",
+  "Ocultar aviso": "Ocultar aviso",
+  "Un atajo": "Um atalho",
+  "Desde Fotos o Archivos, tocá Compartir y elegí Cajito para abrir el archivo directo en una herramienta.": "Em Fotos ou Arquivos, toque em Compartilhar e escolha o Cajito para abrir o arquivo direto em uma ferramenta.",
+  "Privacidad y límites": "Privacidade e limites",
+  "Las que más usás": "As mais usadas"
 };
 
 export const PATTERNS = [

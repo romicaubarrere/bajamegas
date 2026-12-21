@@ -142,7 +142,7 @@ input[type="number"] { width: 6.5em; }
 a.btn {text-decoration:none;}
 </style>
 
-<link rel="stylesheet" href="./ux.css?v=cajito-2"><script src="./theme.js"></script></head><body>
+<link rel="stylesheet" href="./ux.css?v=cajito-3"><script src="./theme.js"></script></head><body>
 <main class="wrap">
   <header class="app-header"><h1 class="cajito-brand"><img src="./cajito.svg" alt="" width="44" height="44"> <span>Cajito<span class="unit">.</span></span></h1><div class="header-actions"><button id="offlineBtn" class="btn theme-toggle" type="button" aria-haspopup="dialog" aria-controls="offlineDialog">⇩ Usar offline</button><button id="themeToggle" class="btn theme-toggle" type="button" aria-pressed="false">☾ Modo oscuro</button><select id="langToggle" class="btn theme-toggle lang-select" aria-label="Idioma" data-i18n-skip><option value="es" lang="es">ES</option><option value="en" lang="en">EN</option><option value="pt" lang="pt">PT</option></select></div></header>
   <nav class="tool-navigation" aria-label="Herramientas"><button id="goHome" class="tool-switch home-btn" type="button" hidden><span aria-hidden="true">‹</span><span>Inicio</span></button><button id="openSearch" class="tool-switch" aria-haspopup="dialog" aria-controls="toolDialog"><span class="switch-icon" aria-hidden="true">⌕</span><span>Buscar herramienta</span></button></nav>
@@ -238,7 +238,7 @@ a.btn {text-decoration:none;}
   <section id="err" class="error" role="alert" hidden></section>
 
   </div>
-<section id="home" class="stack workspace home" role="region" aria-labelledby="title-home"><h2 id="title-home">¿Qué querés hacer?</h2><p class="lede">Tocá una herramienta. Tus archivos se quedan en tu dispositivo.</p><div id="homeGrid" class="home-grid"></div></section>
+<section id="home" class="stack workspace home" role="region" aria-labelledby="title-home"><h2 id="title-home">¿Qué querés hacer?</h2><p class="lede">Tocá una herramienta. Tus archivos se quedan en tu dispositivo.</p><div id="installCard" class="tip-card" hidden><div class="tip-body"><strong>Tené Cajito siempre a mano</strong><p id="installIos" hidden>En Safari, tocá Compartir y después “Agregar a inicio”. Así la abrís desde el ícono y funciona sin conexión.</p><p id="installAndroid" hidden>Instalala y la abrís desde el ícono, incluso sin conexión.</p><p id="installMenu" hidden>En el menú del navegador, elegí “Instalar app” o “Agregar a la pantalla de inicio”.</p></div><button id="installBtn" class="btn primary" type="button" hidden>Instalar</button><button id="installClose" class="tip-close" type="button" aria-label="Ocultar aviso">×</button></div><div id="shareTip" class="tip-card" hidden><div class="tip-body"><strong>Un atajo</strong><p>Desde Fotos o Archivos, tocá Compartir y elegí Cajito para abrir el archivo directo en una herramienta.</p></div><button id="shareTipClose" class="tip-close" type="button" aria-label="Ocultar aviso">×</button></div><div id="homeGrid" class="home-grid"></div></section>
   <section id="panel-document" role="region" aria-labelledby="title-document" class="stack workspace">
     <h2 id="title-document">Convertí tus documentos</h2>
     <p class="lede">Elegí el archivo y el formato que querés descargar.</p>
@@ -483,7 +483,7 @@ a.btn {text-decoration:none;}
     <p>El tamaño final puede quedar un poco arriba o abajo del objetivo. Si se pasa, probá de nuevo pidiendo unos MB menos.</p>
     <p>El formato de salida depende de tu navegador: MP4 cuando lo permite y WebM como alternativa, cuya compatibilidad depende de la aplicación donde lo compartas.</p>
   </footer>
-<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Si la instalás, abre sin conexión. El OCR, la transcripción y quitar fondos necesitan conexión: sus motores se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></div></main>
+<details class="local-note"><summary>Privacidad y límites</summary><p>Conversión local · Tus archivos se quedan en tu dispositivo. Si la instalás, abre sin conexión. El OCR, la transcripción y quitar fondos necesitan conexión: sus motores se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></details></div></main>
 <dialog id="toolDialog" aria-labelledby="toolDialogTitle"><div class="dialog-head"><h2 id="toolDialogTitle">Elegí una herramienta</h2><button id="closeSearch" class="btn" type="button" aria-label="Cerrar buscador">Cerrar</button></div><label class="search-label" for="toolSearch">Buscá una herramienta</label><input id="toolSearch" type="search" placeholder="Ej.: unir PDF, transcribir, rotar…" autocomplete="off"><p id="searchCount" class="note" role="status" aria-live="polite"></p><div id="searchResults" class="search-results"></div><p class="note">Marcá con ☆ las herramientas que usás más. Se guardan en este dispositivo.</p></dialog>
 
 <dialog id="shareDialog" aria-labelledby="shareTitle"><div class="dialog-head"><h2 id="shareTitle">¿Qué querés hacer?</h2><button id="shareClose" class="btn" type="button">Cerrar</button></div><p id="shareSummary" class="note" role="status"></p><div id="shareChoices" class="search-results"></div><p id="shareEmpty" class="note" hidden>Cajito no sabe qué hacer con este tipo de archivo. Elegí una herramienta desde el menú.</p></dialog>
@@ -491,7 +491,7 @@ a.btn {text-decoration:none;}
 
 <script type="module" src="./i18n.js"></script>
 <script type="module" src="./app.js"></script>
-<script type="module" src="./documents.js?v=usability-2"></script>
-<script type="module" src="./pdf-split.js?v=usability-2"></script>
+<script type="module" src="./documents.js?v=usability-3"></script>
+<script type="module" src="./pdf-split.js?v=usability-3"></script>
 
-<script type="module" src="./ui.js?v=usability-2"></script><script type="module" src="./pdf-tools.js?v=usability-2"></script><script type="module" src="./pdf-edit.js?v=usability-2"></script><script type="module" src="./speech.js"></script><script type="module" src="./images.js"></script><script type="module" src="./pdf-extra.js"></script><script type="module" src="./scan.js"></script><script type="module" src="./media.js"></script><script type="module" src="./utils.js"></script><script type="module" src="./progress.js"></script><script type="module" src="./share.js"></script><script type="module" src="./offline.js"></script><script type="module" src="./pwa.js"></script></body></html>
+<script type="module" src="./ui.js?v=usability-3"></script><script type="module" src="./pdf-tools.js?v=usability-3"></script><script type="module" src="./pdf-edit.js?v=usability-3"></script><script type="module" src="./speech.js"></script><script type="module" src="./images.js"></script><script type="module" src="./pdf-extra.js"></script><script type="module" src="./scan.js"></script><script type="module" src="./media.js"></script><script type="module" src="./utils.js"></script><script type="module" src="./progress.js"></script><script type="module" src="./share.js"></script><script type="module" src="./offline.js"></script><script type="module" src="./pwa.js"></script></body></html>

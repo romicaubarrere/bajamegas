@@ -34,3 +34,8 @@ export function validRecents(value){return Array.isArray(value)?[...new Set(valu
 export function pushRecent(list,id){return validRecents([id,...list.filter(item=>item!==id)]);}
 // Accesos rápidos: primero los favoritos, después los últimos usados que no sean favoritos.
 export function quickTools(favorites,recents,limit=6){const ids=[...new Set([...favorites,...recents.filter(id=>!favorites.includes(id))])].slice(0,limit);return ids.map(id=>tools.find(t=>t.id===id)).filter(Boolean);}
+
+// Uso: cuántas veces abriste cada herramienta, para subir las que más usás.
+export function validUsage(value){const out={};if(value&&typeof value==='object')for(const tool of tools){const n=value[tool.id];if(Number.isInteger(n)&&n>0)out[tool.id]=Math.min(n,9999);}return out;}
+export function bumpUsage(usage,id){return tools.some(t=>t.id===id)?validUsage({...usage,[id]:(usage[id]||0)+1}):validUsage(usage);}
+export function topUsed(usage,exclude=[],limit=4,min=2){return tools.filter(t=>!exclude.includes(t.id)&&(usage[t.id]||0)>=min).sort((a,b)=>usage[b.id]-usage[a.id]||tools.indexOf(a)-tools.indexOf(b)).slice(0,limit);}
