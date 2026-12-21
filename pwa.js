@@ -66,3 +66,33 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     .catch(() => { /* sin service worker: la app sigue funcionando en línea */ });
   addEventListener('appinstalled', prepareOffline);
 }
+
+// Aviso para instalar Cajito y atajo para compartir archivos hacia la app.
+const installCard = document.getElementById('installCard'), shareTip = document.getElementById('shareTip');
+if (installCard && shareTip) {
+  const stored = key => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
+  const store = key => { try { localStorage.setItem(key, '1'); } catch { /* sin almacenamiento */ } };
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+  let deferred = null;
+  const refresh = () => {
+    const installed = isInstalled();
+    installCard.hidden = installed || stored('cajito-install-hidden');
+    shareTip.hidden = !installed || ios || stored('cajito-share-tip-hidden');
+    show('installIos', ios);
+    show('installAndroid', !ios && Boolean(deferred));
+    show('installMenu', !ios && !deferred);
+    show('installBtn', !ios && Boolean(deferred));
+  };
+  addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferred = event; refresh(); });
+  addEventListener('appinstalled', () => { deferred = null; refresh(); });
+  document.getElementById('installBtn')?.addEventListener('click', async () => {
+    if (!deferred) return;
+    const prompt = deferred; deferred = null; refresh();
+    try { await prompt.prompt(); await prompt.userChoice; } catch { /* cancelado */ }
+    refresh();
+  });
+  document.getElementById('installClose')?.addEventListener('click', () => { store('cajito-install-hidden'); refresh(); });
+  document.getElementById('shareTipClose')?.addEventListener('click', () => { store('cajito-share-tip-hidden'); refresh(); });
+  refresh();
+}

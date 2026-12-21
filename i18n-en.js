@@ -261,7 +261,17 @@ export const EN = {
   "El navegador no puede reproducir este archivo.": "The browser can't play this file.", "El navegador no puede reproducir este video.": "The browser can't play this video.", "No se generó el video. Probá con otro navegador.": "No video was generated. Try another browser.",
   "Conectate a internet para descargar. Después ya no la vas a necesitar.": "Connect to the internet to download. You won't need it afterwards.", "Elegí al menos una opción.": "Choose at least one option.", "Cancelado. Lo que ya se descargó quedó guardado.": "Cancelled. What was already downloaded stays saved.",
   "No se pudo descargar. Probá de nuevo con buena conexión.": "Couldn't download. Try again with a good connection.", "Para guardar las herramientas, abrí Cajito desde la dirección publicada.": "To save the tools, open Cajito from the published address.",
-  "Cajito no sabe qué hacer con este tipo de archivo.": "Cajito doesn't know what to do with this type of file."
+  "Cajito no sabe qué hacer con este tipo de archivo.": "Cajito doesn't know what to do with this type of file.",
+  "Tené Cajito siempre a mano": "Keep Cajito close at hand",
+  "En Safari, tocá Compartir y después “Agregar a inicio”. Así la abrís desde el ícono y funciona sin conexión.": "In Safari, tap Share and then “Add to Home Screen”. That way you open it from the icon and it works offline.",
+  "Instalala y la abrís desde el ícono, incluso sin conexión.": "Install it and open it from the icon, even offline.",
+  "En el menú del navegador, elegí “Instalar app” o “Agregar a la pantalla de inicio”.": "In the browser menu, choose “Install app” or “Add to Home screen”.",
+  "Instalar": "Install",
+  "Ocultar aviso": "Hide notice",
+  "Un atajo": "A shortcut",
+  "Desde Fotos o Archivos, tocá Compartir y elegí Cajito para abrir el archivo directo en una herramienta.": "From Photos or Files, tap Share and choose Cajito to open the file straight in a tool.",
+  "Privacidad y límites": "Privacy and limits",
+  "Las que más usás": "Most used"
 };
 
 // Mensajes con datos variables. Cada patrón recibe los grupos y una función para traducir el resto.

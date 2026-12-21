@@ -32,7 +32,7 @@ try {
             for (const el of document.querySelectorAll('main *')) {
               if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
               const r = el.getBoundingClientRect();
-              if (r.width && r.right > width + 1 && !el.closest('pre,textarea,.checker,[style*="overflow"],canvas')) over.push((el.id || el.className || el.tagName).toString().slice(0, 40));
+              if (r.width && r.right > width + 1 && !el.closest('pre,textarea,.checker,.quick-tools,[style*="overflow"],canvas')) over.push((el.id || el.className || el.tagName).toString().slice(0, 40));
             }
             const small = [...document.querySelectorAll('main button, main a.btn, main select, main input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([hidden])')]
               .filter(el => el.offsetParent && el.getBoundingClientRect().height && el.getBoundingClientRect().height < 40 && !el.closest('[hidden]'))

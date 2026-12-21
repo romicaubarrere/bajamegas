@@ -75,3 +75,21 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:b
  .theme-toggle{font-size:.9rem}
 }
 .lang-select{appearance:auto;cursor:pointer;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:8px 10px;font-weight:600}
+
+/* Cajito 3: aviso de instalación, buscador con más peso en el inicio, accesos rápidos en una fila, nota de privacidad plegada */
+.tip-card{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--accent-soft)}
+.tip-card[hidden]{display:none}
+.tip-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.tip-body p{margin:0;font-size:.95rem;color:var(--fg)}
+.tip-card .btn{flex:none;white-space:nowrap}
+.tip-close{flex:none;width:44px;height:44px;border:0;border-radius:99px;background:transparent;color:var(--muted);font-size:1.5rem;line-height:1;cursor:pointer}
+.tip-close:hover{color:var(--fg)}
+.tool-navigation.is-home #openSearch{flex:1;min-height:56px;justify-content:flex-start;gap:12px;border:2px solid var(--accent);font-weight:500;color:var(--muted)}
+.tool-navigation.is-home #openSearch .switch-icon{font-size:1.5rem}
+.tool-navigation.is-home #openSearch>span:last-child{margin-left:0}
+.quick-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.quick-tools::-webkit-scrollbar{display:none}
+.quick-label,.quick-chip{flex:none;white-space:nowrap}
+details.local-note{margin:0;text-align:center}
+details.local-note>summary{display:inline-flex;justify-content:center;min-height:44px;align-items:center;cursor:pointer;color:var(--muted);font-size:.85rem}
+details.local-note>p{margin:0 0 8px;color:var(--muted);font-size:.85rem}
