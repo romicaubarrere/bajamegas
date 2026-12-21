@@ -26,6 +26,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y espeak-ng
       - run: node qa/chromium.mjs
       - run: node qa/pwa.mjs
+      - run: node qa/new-tools.mjs
+        env:
+          REAL_ENGINES: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

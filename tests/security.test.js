@@ -13,7 +13,7 @@ test('La página declara una política de seguridad de contenido estricta',()=>{
  assert.doesNotMatch(html.replace(/<script src="[^"]+"><\/script>|<script type="module" src="[^"]+"><\/script>/g,''),/<script\b/,'no debe haber scripts en línea');
 });
 test('Las librerías del hilo principal se sirven desde el propio sitio',()=>{
- for(const f of ['app.js','documents.js','pdf-edit.js','pdf-split.js','pdf-tools.js','book-ocr.js','ui.js','speech.js']){
+ for(const f of ['app.js','documents.js','pdf-edit.js','pdf-split.js','pdf-tools.js','book-ocr.js','ui.js','speech.js','tool-kit.js','images.js','pdf-extra.js','scan.js','media.js','utils.js']){
   const code=read(f).replace(/corePath:'https:\/\/cdn\.jsdelivr\.net\/npm\/tesseract\.js-core@6\.0\.0'/,'');
   assert.doesNotMatch(code,/https:\/\/cdn\.jsdelivr\.net/,f);
  }

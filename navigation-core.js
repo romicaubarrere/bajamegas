@@ -6,8 +6,22 @@ export const tools=[
  {id:'compress',name:'Comprimir PDF',category:'pdf',group:'PDF',detail:'Reducir el peso del PDF',keywords:'achicar tamaño liviano optimizar'},
  {id:'images',name:'Imágenes a PDF',category:'pdf',group:'PDF',detail:'Fotos en un documento',keywords:'jpg jpeg png webp fotos'},
  {id:'raster',name:'PDF a imágenes',category:'pdf',group:'PDF',detail:'Cada página en JPG o PNG',keywords:'exportar fotos zip'},
+ {id:'sign',name:'Firmar PDF',category:'pdf',group:'PDF',detail:'Dibujá o subí tu firma y ubicala',keywords:'firma contrato rubrica firmar'},
+ {id:'scan',name:'Escanear documento',category:'pdf',group:'PDF',detail:'Fotos de papeles a un PDF prolijo',keywords:'camara escaner foto papel recortar escanear'},
+ {id:'protect',name:'Contraseña de PDF',category:'pdf',group:'PDF',detail:'Proteger o desbloquear un PDF',keywords:'clave proteger cifrar desbloquear quitar contraseña seguridad password'},
+ {id:'numbers',name:'Numerar páginas',category:'pdf',group:'PDF',detail:'Agregar números de página',keywords:'paginar numeracion numero paginas'},
+ {id:'watermark',name:'Marca de agua',category:'pdf',group:'PDF',detail:'Un texto sobre todas las páginas',keywords:'sello confidencial copia agua'},
+ {id:'photo',name:'Comprimir fotos',category:'image',group:'Imágenes',detail:'Achicar el peso y el tamaño de imágenes',keywords:'reducir peso jpg png webp tamaño redimensionar foto imagen achicar comprimir'},
+ {id:'heic',name:'HEIC a JPG',category:'image',group:'Imágenes',detail:'Fotos de iPhone en un formato compatible',keywords:'heif iphone convertir jpg png apple'},
+ {id:'imgtext',name:'Texto de una foto',category:'image',group:'Imágenes',detail:'Copiar el texto de una imagen (OCR)',keywords:'ocr leer copiar texto captura imagen foto'},
+ {id:'bg',name:'Quitar fondo',category:'image',group:'Imágenes',detail:'Fondo transparente o blanco',keywords:'recortar silueta png transparente remover borrar fondo'},
  {id:'speech',name:'Transcribir',category:'media',group:'Audio y video',detail:'Audio o video a texto y subtítulos',keywords:'transcripcion voz mp3 wav srt vtt'},
  {id:'video',name:'Comprimir video',category:'media',group:'Audio y video',detail:'Elegir cuánto pesa el video',keywords:'achicar mp4 mov webm tamaño'},
+ {id:'audio',name:'Extraer audio',category:'media',group:'Audio y video',detail:'El sonido de un video en MP3',keywords:'mp3 musica sonido sacar audio video'},
+ {id:'trim',name:'Recortar audio o video',category:'media',group:'Audio y video',detail:'Quedarte con un fragmento',keywords:'cortar fragmento recortar parte'},
+ {id:'gif',name:'Video a GIF',category:'media',group:'Audio y video',detail:'Un fragmento como GIF animado',keywords:'animacion meme gif'},
+ {id:'qr',name:'Crear código QR',category:'utils',group:'Utilidades',detail:'De un enlace, un texto o tu wifi',keywords:'qr codigo enlace link wifi'},
+ {id:'zip',name:'Comprimir o abrir ZIP',category:'utils',group:'Utilidades',detail:'Juntar archivos en un ZIP o sacarlos',keywords:'zip descomprimir comprimir carpeta archivos extraer abrir'},
  {id:'kobo',name:'Enviar al Kobo',category:'reader',group:'Kobo',detail:'Guía para enviar desde el celular',keywords:'transferir lector epub bookdrop'}
 ];
 export const normalize=text=>String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();

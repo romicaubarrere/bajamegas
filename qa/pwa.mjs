@@ -31,8 +31,8 @@ try {
   await step('service worker activo y controlando la página', async () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
-    const shell = await page.evaluate(async () => (await (await caches.open('cajito-pwa-1-shell')).keys()).length);
-    assert.ok(shell >= 25, 'app shell incompleta: ' + shell);
+    const shell = await page.evaluate(async () => (await (await caches.open('cajito-pwa-2-shell')).keys()).length);
+    assert.ok(shell >= 37, 'app shell incompleta: ' + shell);
   });
 
   await step('instalable según Chromium', async () => {
@@ -45,9 +45,9 @@ try {
 
   await step('guarda las librerías al abrirse instalada', async () => {
     await page.evaluate(async () => (await navigator.serviceWorker.ready).active.postMessage({ type: 'warm-vendor' }));
-    const vendorCount = () => page.evaluate(async () => (await (await caches.open('cajito-pwa-1-vendor')).keys()).length);
-    for (let i = 0; i < 60 && await vendorCount() < 8; i++) await page.waitForTimeout(500);
-    assert.equal(await vendorCount(), 8, 'faltan librerías en la caché');
+    const vendorCount = () => page.evaluate(async () => (await (await caches.open('cajito-pwa-2-vendor')).keys()).length);
+    for (let i = 0; i < 90 && await vendorCount() < 13; i++) await page.waitForTimeout(500);
+    assert.equal(await vendorCount(), 13, 'faltan librerías en la caché');
   });
 
   await context.setOffline(true);
@@ -70,6 +70,15 @@ try {
     await page.locator('#docDownload').waitFor({ state: 'visible', timeout: 30000 });
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#docDownload').click()]);
     assert.equal((await readFile(await download.path())).subarray(0, 5).toString(), '%PDF-');
+  });
+
+  await step('herramientas nuevas sin conexión (QR y HEIC)', async () => {
+    await page.evaluate(() => location.hash = 'qr'); await page.locator('#panel-qr').waitFor({ state: 'visible' });
+    await page.locator('#qrText').fill('Cajito sin conexión');
+    await page.locator('#qrResult').waitFor({ state: 'visible' });
+    await page.evaluate(() => location.hash = 'heic'); await page.locator('#panel-heic').waitFor({ state: 'visible' });
+    await page.locator('#heicFile').setInputFiles('qa/fixtures/sample.heic'); await page.locator('#heicGo').click();
+    await page.locator('#heicDownload').waitFor({ state: 'visible', timeout: 30000 });
   });
 
   await step('sin errores de página ni de CSP', async () => assert.deepEqual(errors, []));

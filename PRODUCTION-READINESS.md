@@ -97,6 +97,7 @@ Estados: **Cumple** con evidencia, **No aplica** con motivo, **Abierto** con lo 
 |---|---|---|
 | Índices de base de datos | No aplica | No hay base de datos |
 | Caché | Cumple | Service worker propio (`sw.js`): código con prioridad de red, `vendor/` y versiones fijas del CDN con prioridad de caché. Al cambiar `vendor/`, subir `VERSION` |
+| Herramientas nuevas (imágenes, más PDF, audio y video, QR y ZIP) | Cumple | `tests/new-tools.test.js` cubre los cálculos y el cifrado; `qa/new-tools.mjs` usa cada herramienta en Chromium con archivos sintéticos (también OCR y quitar fondo en CI) y audita accesibilidad y desborde en celular, claro y oscuro; `qa/cross-browser.mjs` prueba HEIC, numerar, contraseña, QR y ZIP en Firefox y WebKit |
 | App instalable y sin conexión | Cumple | Manifest, íconos y service worker. `qa/pwa.mjs` verifica en CI que Chromium la considere instalable y que abra y convierta a PDF sin conexión |
 | Paginación | No aplica | No hay listados de datos |
 | Carga diferida | Cumple | Cada librería se importa recién al usar su herramienta |

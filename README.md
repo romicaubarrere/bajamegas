@@ -25,9 +25,19 @@ Cajito es una app web instalable (PWA). Abrí romicaubarrere.github.io/bajamegas
 - iPhone o iPad (Safari): Compartir → «Agregar a inicio».
 - Computadora (Chrome o Edge): ícono de instalar en la barra de direcciones.
 
-Instalada, abre en su propia ventana y funciona sin conexión para compresión de video, conversión de documentos y herramientas de PDF. La primera vez que se abre instalada, con conexión, guarda las librerías de `vendor/` (unos 4,7 MB). El OCR y la transcripción necesitan conexión para descargar sus motores y modelos.
+Instalada, abre en su propia ventana y funciona sin conexión para todo lo que no usa modelos: documentos, PDF, fotos, HEIC, audio, video, QR y ZIP. La primera vez que se abre instalada, con conexión, guarda las librerías de `vendor/` (unos 9 MB). El OCR, la transcripción y quitar fondos necesitan conexión para descargar sus motores y modelos.
 
 `sw.js` guarda el código propio con prioridad de red (cada versión publicada llega en la siguiente apertura) y las librerías de `vendor/` con prioridad de caché. Si cambiás algo en `vendor/` o agregás un archivo que la app carga, sumalo a las listas de `sw.js` y subí `VERSION`; `tests/pwa.test.js` avisa si falta alguno.
+
+## Herramientas
+
+- **Convertir y PDF:** convertir documentos, unir, dividir, editar páginas, comprimir, imágenes a PDF y PDF a imágenes.
+- **Más PDF:** firmar (firma dibujada o desde una foto, ubicada tocando la página), escanear documentos con la cámara (esquinas ajustables, enderezado y mejora a color, grises o blanco y negro), poner o quitar contraseña (AES de 256 bits), numerar páginas y marca de agua.
+- **Imágenes:** comprimir y redimensionar fotos (JPG, WebP o el formato original, también desde HEIC), HEIC a JPG o PNG, texto de una foto (OCR con Tesseract) y quitar el fondo.
+- **Audio y video:** transcribir, comprimir video, extraer el audio en MP3, recortar audio (sale en MP3) o video (se vuelve a grabar el fragmento) y video a GIF.
+- **Utilidades:** códigos QR de enlaces, textos o redes wifi (PNG y SVG) y ZIP para comprimir o abrir.
+
+Todo corre en el navegador. Quitar el fondo descarga un modelo de Hugging Face la primera vez: MODNet para personas (unos 7 MB) o RMBG-1.4 de BRIA AI para objetos (unos 45 MB, licencia solo para uso no comercial). El OCR descarga el motor de Tesseract desde jsDelivr.
 
 ## GitHub Pages
 

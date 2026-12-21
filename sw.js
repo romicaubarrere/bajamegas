@@ -1,6 +1,6 @@
 // Service worker de Cajito: permite instalarla y usarla sin conexión.
 // Al cambiar archivos de vendor/ o la lista SHELL, subí VERSION para renovar la caché.
-const VERSION = 'cajito-pwa-1';
+const VERSION = 'cajito-pwa-2';
 const SHELL_CACHE = VERSION + '-shell';
 const VENDOR_CACHE = VERSION + '-vendor';
 const RUNTIME_CACHE = 'cajito-runtime';
@@ -13,14 +13,17 @@ const SHELL = [
   'app.js', 'plan.js', 'ui.js', 'navigation-core.js',
   'documents.js', 'doc-core.js', 'book-ocr.js', 'book-core.js',
   'pdf-tools.js', 'pdf-tools-core.js', 'pdf-edit.js', 'pdf-edit-core.js', 'pdf-split.js', 'pdf-split-core.js',
-  'speech.js', 'speech-core.js', 'speech-worker.js'
+  'speech.js', 'speech-core.js', 'speech-worker.js',
+  'tool-kit.js', 'utils-core.js', 'utils.js', 'image-core.js', 'images.js', 'bg-worker.js',
+  'pdf-extra-core.js', 'pdf-extra.js', 'scan-core.js', 'scan.js', 'media-core.js', 'media.js'
 ];
 
-// Librerías pesadas (unos 4,7 MB). Se guardan al usarlas por primera vez, o todas juntas
+// Librerías pesadas (unos 9 MB). Se guardan al usarlas por primera vez, o todas juntas
 // cuando la app se abre instalada, para que las herramientas de PDF y documentos funcionen sin conexión.
 const VENDOR = [
   'vendor/jszip.min.js', 'vendor/pdf-lib.min.js', 'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs',
-  'vendor/pdfmake.min.js', 'vendor/vfs_fonts.js', 'vendor/tesseract.min.js', 'vendor/tesseract.worker.min.js'
+  'vendor/pdfmake.min.js', 'vendor/vfs_fonts.js', 'vendor/tesseract.min.js', 'vendor/tesseract.worker.min.js',
+  'vendor/heic-to.mjs', 'vendor/lamejs.mjs', 'vendor/gifenc.mjs', 'vendor/qrcode.mjs', 'vendor/pdf-lib-cantoo.mjs'
 ];
 
 const scoped = path => new URL(path, self.registration.scope).href;
