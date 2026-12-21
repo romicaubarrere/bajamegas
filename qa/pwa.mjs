@@ -64,6 +64,7 @@ try {
   });
 
   await step('convierte un documento a PDF sin conexión', async () => {
+    await page.evaluate(()=>{location.hash='#convertir'});
     await page.locator('#docFile').setInputFiles({ name: 'offline.txt', mimeType: 'text/plain', buffer: Buffer.from('Cajito sin conexión') });
     await page.locator('#docFormat').selectOption('pdf');
     await page.locator('#docConvert').click();

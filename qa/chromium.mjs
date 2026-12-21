@@ -35,6 +35,7 @@ try {
     await page.keyboard.press('Escape');assert.equal(await page.locator('#toolDialog').evaluate(el=>el.open),false);
     await page.locator('#themeToggle').click();await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(t=>document.documentElement.dataset.theme!==t,theme);
+    await page.evaluate(()=>{location.hash='#convertir'});
     await page.locator('#docFile').setInputFiles({name:'synthetic.txt',mimeType:'text/plain',buffer:Buffer.from('Cajito synthetic QA fixture')});
     await page.locator('#docFormat').selectOption('txt');await page.locator('#docConvert').click();
     await page.locator('#docDownload').waitFor({state:'visible',timeout:20000});
