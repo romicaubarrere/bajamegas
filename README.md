@@ -25,7 +25,24 @@ Cajito es una app web instalable (PWA). Abrí rominacaubarrere.com/cajito y eleg
 - iPhone o iPad (Safari): Compartir → «Agregar a inicio».
 - Computadora (Chrome o Edge): ícono de instalar en la barra de direcciones.
 
-Instalada, abre en su propia ventana y funciona sin conexión para todo lo que no usa modelos: documentos, PDF, fotos, HEIC, audio, video, QR y ZIP. La primera vez que se abre instalada, con conexión, guarda las librerías de `vendor/` (unos 9 MB). El OCR, la transcripción y quitar fondos necesitan conexión para descargar sus motores y modelos.
+Instalada, abre en su propia ventana y funciona sin conexión para todo lo que no usa modelos: documentos, PDF, fotos, HEIC, audio, video, QR y ZIP. La primera vez que se abre instalada, con conexión, guarda las librerías de `vendor/` (unos 9 MB). El OCR, la transcripción y quitar fondos necesitan conexión para descargar sus motores y modelos; con **⇩ Sin conexión** se pueden descargar de antemano.
+
+### Recibir archivos desde «Compartir» (Android)
+
+Con Cajito instalada en Android, aparece en el menú Compartir de la galería, de WhatsApp o de Archivos. Al compartir un PDF, una foto, un audio, un video o un ZIP, Cajito propone las herramientas que sirven para ese tipo de archivo y lo deja cargado. Si solo hay un camino posible (por ejemplo, un ZIP), lo abre directo. En iPhone, Safari todavía no permite recibir archivos de esta forma: ahí se eligen con el botón de cada herramienta.
+
+El manifest declara `share_target` y `sw.js` recibe el envío: guarda los archivos en la caché `cajito-share`, vuelve a la app y `share.js` los reparte (`share-core.js` decide qué herramientas sugerir y se prueba con Node).
+
+### Usar sin conexión
+
+El botón **⇩ Sin conexión** de la cabecera descarga de antemano lo que pesa: las librerías de PDF y documentos, el motor de lectura de texto en español e inglés, los dos modelos para quitar fondos y el modelo de voz. Se puede elegir qué bajar, ver cuándo se guardó cada cosa y cancelar. Los tamaños que muestra son aproximados.
+
+### Accesos rápidos, progreso e idioma
+
+- Debajo del botón de herramientas aparecen tus favoritos (☆) y las últimas herramientas usadas. Se guarda solo qué herramientas usaste, en este dispositivo, nunca tus archivos.
+- Las tareas largas muestran una barra de progreso, además del texto de estado, y se pueden cancelar.
+- Quitar fondo y Texto de una foto aceptan varias imágenes: con varias, el fondo sale en un ZIP y los textos en un solo TXT.
+- El botón **EN / ES** cambia el idioma. El inglés se descarga solo si se elige (`i18n-en.js`). Los mensajes de error poco frecuentes que llevan datos variables y la guía del Kobo siguen en español. Al agregar texto nuevo a la página, `tests/i18n.test.js` avisa si falta su traducción.
 
 `sw.js` guarda el código propio con prioridad de red (cada versión publicada llega en la siguiente apertura) y las librerías de `vendor/` con prioridad de caché. Si cambiás algo en `vendor/` o agregás un archivo que la app carga, sumalo a las listas de `sw.js` y subí `VERSION`; `tests/pwa.test.js` avisa si falta alguno.
 
@@ -53,6 +70,8 @@ Requiere Node.js 20 o posterior, sin instalar paquetes:
 npm test
 npm run check
 ```
+
+Además, `node qa/mejoras.mjs` prueba compartir, accesos rápidos, progreso, descarga sin conexión e inglés, y `node qa/mobile.mjs` revisa todas las herramientas en celulares emulados (con `ENGINE=webkit`, en WebKit). Son emulaciones: no reemplazan probar en un celular real.
 
 Las pruebas cubren presupuesto de tamaño, orientación, resolución, límites de calidad y entradas inválidas. Ver `TESTING.md` para las pruebas realizadas en navegador.
 

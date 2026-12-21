@@ -13,6 +13,14 @@ Sitio estático en GitHub Pages, publicado en `rominacaubarrere.com/cajito` (el 
 | @huggingface/transformers y modelo de voz | cdn.jsdelivr.net y Hugging Face | Al transcribir |
 | Tipografías | fonts.googleapis.com y fonts.gstatic.com | Al abrir la página |
 
+### Compartir, descarga sin conexión e idioma
+
+- **Compartir archivos (Android):** el service worker recibe el archivo, lo guarda en la caché local `cajito-share` y la página lo borra de ahí apenas lo toma. No sale del dispositivo. Si la página nunca lo toma (se cierra el navegador), el próximo archivo compartido lo reemplaza.
+- **Usar sin conexión:** baja los mismos motores y modelos que ya se descargaban al usar cada herramienta (jsDelivr, Hugging Face y el servidor de datos de idioma de Tesseract), solo que antes de usarlos. No envía ningún dato del usuario. Guarda en `localStorage` únicamente qué se descargó y cuándo.
+- **Accesos rápidos:** `localStorage` guarda los ids de las últimas herramientas usadas y los favoritos, nunca nombres ni contenido de archivos.
+- **Inglés:** `i18n-en.js` es un diccionario estático del propio sitio. No hay traducción automática ni envío de texto a terceros.
+- **Licencia:** el modelo para objetos (RMBG-1.4) permite solo uso no comercial; la pantalla lo avisa y también aparece al elegirlo para descargar sin conexión.
+
 ## Primer incremento: qué sale del dispositivo, límites, cancelación y limpieza
 
 **Archivos del usuario.** El código de Cajito no usa `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket` ni `FormData`: los archivos se leen y procesan en memoria y el resultado se descarga con un enlace local (`blob:`). La única excepción es voluntaria: el envío al Kobo abre **BookDrop** (bookdrop.cc), un servicio externo, en otra pestaña, y es la persona quien sube el archivo ahí.
