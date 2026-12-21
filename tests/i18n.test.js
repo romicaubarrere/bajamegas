@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeTranslator, validLang } from '../i18n-core.js';
 import { EN, PATTERNS } from '../i18n-en.js';
+import { PT, PATTERNS as PATTERNS_PT } from '../i18n-pt.js';
 import { tools } from '../navigation-core.js';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -21,7 +22,7 @@ function pageTexts() {
   return [...texts, ...attrs];
 }
 // Lo que se escribe igual en los dos idiomas.
-const SAME = /^(?:[\W\d_]*|Cajito|PDF|HTML|JPG|PNG|SVG|WebP|WEP|MB|\d{3,4}p|EN|Switch to English|\d+ ?(?:MB|px|%)|https?:.*|[\d. ]+)$/i;
+const SAME = /^(?:[\W\d_]*|Cajito|PDF|HTML|JPG|PNG|SVG|WebP|WEP|MB|\d{3,4}p|ES|EN|PT|Idioma|Switch to English|\d+ ?(?:MB|px|%)|https?:.*|[\d. ]+)$/i;
 
 test('Todo el texto de la página tiene su versión en inglés', () => {
   const missing = pageTexts().filter(text => !SAME.test(text) && !Object.hasOwn(EN, text) && t(text) === text);
@@ -64,5 +65,52 @@ test('El diccionario no tiene entradas vacías ni iguales a su original', () => 
   for (const [es, en] of Object.entries(EN)) {
     assert.ok(en.trim(), 'vacío: ' + es);
     assert.ok(!es.startsWith(' ') && !es.endsWith(' ') || es.trim() === es, 'espacios sobrantes en la clave: "' + es + '"');
+  }
+});
+
+// ——— Portugués ———
+const tp = makeTranslator(PT, PATTERNS_PT);
+
+test('Todo el texto de la página tiene su versión en portugués', () => {
+  const same = /^(?:[\W\d_]*|Cajito|PDF|HTML|JPG|PNG|SVG|WebP|WEP|MB|\d{3,4}p|EN|ES|PT|Idioma|\d+ ?(?:MB|px|%)|https?:.*|[\d. ]+)$/i;
+  const missing = pageTexts().filter(text => !same.test(text) && !Object.hasOwn(PT, text) && tp(text) === text);
+  assert.deepEqual(missing, [], 'faltan en i18n-pt.js: ' + JSON.stringify(missing, null, 1));
+});
+
+test('El portugués tiene las mismas entradas que el inglés', () => {
+  assert.deepEqual(Object.keys(PT), Object.keys(EN));
+  for (const [es, pt] of Object.entries(PT)) {
+    assert.ok(pt.trim(), 'vacío: ' + es);
+    assert.equal((es.match(/\d+/g) || []).join(), (pt.match(/\d+/g) || []).join(), 'números distintos: ' + es);
+    assert.equal(/[«»]/.test(es), /[«»]/.test(pt), 'comillas distintas: ' + es);
+  }
+  assert.equal(PATTERNS_PT.length, PATTERNS.length);
+});
+
+test('Cada herramienta tiene nombre y detalle en portugués', () => {
+  for (const tool of tools) {
+    if (tool.id === 'kobo') continue;
+    for (const field of ['name', 'detail']) assert.ok(Object.hasOwn(PT, tool[field]), tool.id + ' ' + field);
+  }
+  for (const group of ['Convertir', 'PDF', 'Imágenes', 'Audio y video', 'Utilidades']) assert.ok(tp(group));
+});
+
+test('Los mensajes con datos variables se traducen al portugués y conservan los datos', () => {
+  assert.equal(tp('Procesando 3 de 10 · foto.jpg…'), 'Processando 3 de 10 · foto.jpg…');
+  assert.equal(tp('Recibimos 3 archivos.'), 'Recebemos 3 arquivos.');
+  assert.equal(tp('Cambiar herramienta. Actual: Unir PDF'), 'Trocar de ferramenta. Atual: Juntar PDF');
+  assert.equal(tp('Guardar favorito: Comprimir fotos'), 'Salvar favorito: Comprimir fotos');
+  assert.equal(tp('Quitar foto.jpg'), 'Remover foto.jpg');
+  assert.equal(tp('Quitar fondo · objetos · unos 45 MB'), 'Remover fundo · objetos · cerca de 45 MB');
+  assert.equal(tp('Guardado hace 3 días'), 'Salvo há 3 dias');
+  assert.equal(tp('2 herramientas'), '2 ferramentas');
+  assert.equal(tp('Descargar ZIP (4 archivos)'), 'Baixar ZIP (4 arquivos)');
+  assert.equal(tp('1 campo para completar.'), '1 campo para preencher.');
+  assert.equal(validLang('pt'), 'pt');
+});
+
+test('Los textos que arma la app para las herramientas nuevas se traducen', () => {
+  for (const text of ['Leyendo el formulario…', 'Sin elegir', 'Listo. Los datos quedaron fijos en el PDF.', 'se sacó', 'dónde se sacó (ubicación)']) {
+    assert.notEqual(t(text), text, 'en: ' + text); assert.notEqual(tp(text), text, 'pt: ' + text);
   }
 });

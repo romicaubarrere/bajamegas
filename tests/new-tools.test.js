@@ -147,7 +147,7 @@ test('PDF con contraseña: se protege y se desbloquea', async () => {
 
 test('Las herramientas nuevas están en el menú y se encuentran', () => {
   const ids = tools.map(t => t.id);
-  for (const id of ['photo', 'heic', 'imgtext', 'bg', 'sign', 'scan', 'protect', 'numbers', 'watermark', 'audio', 'trim', 'gif', 'qr', 'zip']) assert.ok(ids.includes(id), id);
+  for (const id of ['photo', 'exif', 'heic', 'imgtext', 'bg', 'sign', 'scan', 'forms', 'protect', 'numbers', 'watermark', 'audio', 'trim', 'gif', 'qr', 'zip']) assert.ok(ids.includes(id), id);
   assert.equal(new Set(ids).size, ids.length, 'ids repetidos');
   assert.equal(searchTools('iphone')[0].id, 'heic');
   assert.ok(searchTools('firma').some(t => t.id === 'sign'));
