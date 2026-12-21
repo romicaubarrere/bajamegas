@@ -7,6 +7,14 @@ Antes Bajamegas. El cambio de marca no modifica el funcionamiento ni el enlace a
 
 Caja de herramientas digitales: compresión de video, conversión de documentos, utilidades PDF, OCR y transcripción. El procesamiento local depende de la herramienta; las integraciones externas se identifican por separado.
 
+## Así se ve
+
+![Recorrido por Cajito en el celular: buscar una herramienta, abrirla y cambiar el idioma](docs/recorrido.gif)
+
+| Herramienta | Buscador | Inglés | Sin conexión |
+| --- | --- | --- | --- |
+| ![Comprimir PDF con accesos rápidos](docs/herramienta-pdf.png) | ![Buscador de herramientas](docs/buscador.png) | ![Cajito en inglés](docs/ingles.png) | ![Descarga para usar sin conexión](docs/sin-conexion.png) |
+
 ## Uso
 
 Elegí un video, indicá el tamaño objetivo en MB y descargá la versión comprimida. Podés cambiar la resolución o usar los botones «La mitad» y «Un cuarto».
@@ -26,6 +34,10 @@ Cajito es una app web instalable (PWA). Abrí rominacaubarrere.com/cajito y eleg
 - Computadora (Chrome o Edge): ícono de instalar en la barra de direcciones.
 
 Instalada, abre en su propia ventana y funciona sin conexión para todo lo que no usa modelos: documentos, PDF, fotos, HEIC, audio, video, QR y ZIP. La primera vez que se abre instalada, con conexión, guarda las librerías de `vendor/` (unos 9 MB). El OCR, la transcripción y quitar fondos necesitan conexión para descargar sus motores y modelos; con **⇩ Sin conexión** se pueden descargar de antemano.
+
+### Actualizaciones
+
+Cuando hay una versión nueva, Cajito muestra el aviso «Hay una versión nueva de Cajito» con el botón **Actualizar**. No recarga sola, para no perder lo que estés haciendo. Busca versiones nuevas cada vez que volvés a la app (como máximo cada 10 minutos).
 
 ### Recibir archivos desde «Compartir» (Android)
 

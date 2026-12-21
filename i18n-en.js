@@ -3,6 +3,7 @@
 // La guía del Kobo no está traducida: es un servicio y un flujo pensados para quien lee en español.
 
 export const EN = {
+  "Hay una versión nueva de Cajito": "There is a new version of Cajito", "Actualizar": "Update", "Ahora no": "Not now",
   // Cabecera y navegación
   "Sin conexión": "Offline", "⇩ Sin conexión": "⇩ Offline", "Tema oscuro": "Dark theme", "☾ Oscuro": "☾ Dark", "☀ Claro": "☀ Light",
   "Herramientas": "Tools", "Cambiar herramienta": "Change tool", "Tus herramientas": "Your tools",

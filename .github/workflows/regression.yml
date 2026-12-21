@@ -28,6 +28,7 @@ jobs:
       - run: node qa/pwa.mjs
       - run: node qa/mejoras.mjs
       - run: node qa/mobile.mjs
+      - run: node qa/update.mjs
       - run: node qa/new-tools.mjs
         env:
           REAL_ENGINES: '1'
