@@ -233,7 +233,7 @@ try {
 
   await step('código QR', async () => {
     await open('qr');
-    await page.locator('#qrText').fill('https://romicaubarrere.github.io/bajamegas/?ñ=1');
+    await page.locator('#qrText').fill('https://rominacaubarrere.com/cajito/?ñ=1');
     const png = await download(page.locator('#qrPng'));
     assert.equal(png.bytes.subarray(1, 4).toString(), 'PNG');
     const svg = await download(page.locator('#qrSvg'));
