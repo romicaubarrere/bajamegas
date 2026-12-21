@@ -28,6 +28,7 @@ try{
      await page.locator('#toolSearch').fill('zzzz-no-match');await page.locator('#searchCount').filter({hasText:'No encontramos'}).waitFor();
      await page.keyboard.press('Escape');
      // Documento de texto → TXT
+     await page.evaluate(()=>{location.hash='#convertir'});
      await page.locator('#docFile').setInputFiles({name:'synthetic.txt',mimeType:'text/plain',buffer:Buffer.from('Cajito synthetic QA fixture')});
      await page.locator('#docFormat').selectOption('txt');await page.locator('#docConvert').click();
      await page.locator('#docDownload').waitFor({state:'visible',timeout:20000});

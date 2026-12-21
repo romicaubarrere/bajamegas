@@ -121,7 +121,7 @@ try {
     const flag = await page.evaluate(() => JSON.parse(localStorage.getItem('cajito-offline') || '{}'));
     assert.ok(flag.app, 'no quedó marcado como guardado');
     assert.match(await page.locator('#offlineList li').first().innerText(), /Guardado hoy/);
-    const vendor = await page.evaluate(async () => (await (await caches.open('cajito-pwa-5-vendor')).keys()).length);
+    const vendor = await page.evaluate(async () => (await (await caches.open('cajito-pwa-6-vendor')).keys()).length);
     assert.ok(vendor >= 13, 'faltan librerías en la caché: ' + vendor);
     await page.locator('#offlineClose').click();
   });
@@ -163,7 +163,7 @@ try {
     await page.goto(url + '#merge'); await page.reload();
     await page.locator('#langToggle').selectOption('en');
     await page.waitForFunction(() => document.documentElement.lang === 'en');
-    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Dark');
+    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Dark mode');
     assert.equal(await page.locator('#title-merge').innerText(), 'Merge several PDFs');
     assert.match(await page.locator('#openSearch').getAttribute('aria-label'), /^Change tool\. Current: Merge PDF$/);
     // Mensajes que escribe la app mientras trabaja.
@@ -185,7 +185,7 @@ try {
     await page.locator('#langToggle').selectOption('es');
     await page.waitForFunction(() => document.documentElement.lang === 'es-UY');
     assert.equal(await page.locator('#title-merge').innerText(), 'Uní varios PDF');
-    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Oscuro');
+    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Modo oscuro');
     assert.equal(await page.locator('#mergeStatus').innerText(), 'Procesando 2 de 5 · a.pdf…');
   });
 
@@ -194,7 +194,7 @@ try {
     await page.goto(url + '#merge'); await page.reload();
     await page.locator('#langToggle').selectOption('pt');
     await page.waitForFunction(() => document.documentElement.lang === 'pt-BR');
-    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Escuro');
+    assert.equal(await page.locator('#themeToggle').innerText(), '☾ Modo escuro');
     assert.equal(await page.locator('#title-merge').innerText(), 'Junte vários PDF');
     assert.match(await page.locator('#openSearch').getAttribute('aria-label'), /^Trocar de ferramenta\. Atual: Juntar PDF$/);
     await page.evaluate(() => { document.getElementById('mergeStatus').textContent = 'Procesando 2 de 5 · a.pdf…'; });

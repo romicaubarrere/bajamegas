@@ -31,7 +31,7 @@ try {
   await step('service worker activo y controlando la página', async () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
-    const shell = await page.evaluate(async () => (await (await caches.open('cajito-pwa-5-shell')).keys()).length);
+    const shell = await page.evaluate(async () => (await (await caches.open('cajito-pwa-6-shell')).keys()).length);
     assert.ok(shell >= 43, 'app shell incompleta: ' + shell);
   });
 
@@ -45,7 +45,7 @@ try {
 
   await step('guarda las librerías al abrirse instalada', async () => {
     await page.evaluate(async () => (await navigator.serviceWorker.ready).active.postMessage({ type: 'warm-vendor' }));
-    const vendorCount = () => page.evaluate(async () => (await (await caches.open('cajito-pwa-5-vendor')).keys()).length);
+    const vendorCount = () => page.evaluate(async () => (await (await caches.open('cajito-pwa-6-vendor')).keys()).length);
     for (let i = 0; i < 90 && await vendorCount() < 13; i++) await page.waitForTimeout(500);
     assert.equal(await vendorCount(), 13, 'faltan librerías en la caché');
   });
@@ -64,6 +64,7 @@ try {
   });
 
   await step('convierte un documento a PDF sin conexión', async () => {
+    await page.evaluate(()=>{location.hash='#convertir'});
     await page.locator('#docFile').setInputFiles({ name: 'offline.txt', mimeType: 'text/plain', buffer: Buffer.from('Cajito sin conexión') });
     await page.locator('#docFormat').selectOption('pdf');
     await page.locator('#docConvert').click();
