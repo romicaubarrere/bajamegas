@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Cajito",
+  "short_name": "Cajito",
+  "description": "Herramientas para convertir documentos, transcribir audio y video, editar PDF y comprimir archivos.",
+  "lang": "es-UY",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f4f3",
+  "theme_color": "#f2f4f3",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./cajito.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

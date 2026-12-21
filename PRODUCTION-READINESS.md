@@ -96,7 +96,8 @@ Estados: **Cumple** con evidencia, **No aplica** con motivo, **Abierto** con lo 
 | Control | Estado | Evidencia o motivo |
 |---|---|---|
 | Índices de base de datos | No aplica | No hay base de datos |
-| Caché | Cumple | Librerías en versión fija desde CDN (cacheables); sin caché propia |
+| Caché | Cumple | Service worker propio (`sw.js`): código con prioridad de red, `vendor/` y versiones fijas del CDN con prioridad de caché. Al cambiar `vendor/`, subir `VERSION` |
+| App instalable y sin conexión | Cumple | Manifest, íconos y service worker. `qa/pwa.mjs` verifica en CI que Chromium la considere instalable y que abra y convierta a PDF sin conexión |
 | Paginación | No aplica | No hay listados de datos |
 | Carga diferida | Cumple | Cada librería se importa recién al usar su herramienta |
 | Optimización de imágenes | Cumple | Solo un logo SVG |

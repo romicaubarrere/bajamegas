@@ -1,6 +1,11 @@
 <!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Cajito | Convertí, transcribí y organizá tus archivos</title>
 <link rel="icon" type="image/svg+xml" href="./cajito.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f2f4f3">
+<meta name="apple-mobile-web-app-title" content="Cajito">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Cajito: herramientas para convertir documentos, transcribir audio y video, editar PDF y comprimir archivos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -329,11 +334,11 @@ a.btn {text-decoration:none;}
     <p>El tamaño final puede quedar un poco arriba o abajo del objetivo. Si se pasa, probá de nuevo pidiendo unos MB menos.</p>
     <p>El formato de salida depende de tu navegador: MP4 cuando lo permite y WebM como alternativa, cuya compatibilidad depende de la aplicación donde lo compartas.</p>
   </footer>
-<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Necesitás conexión para cargar las herramientas: los motores de OCR y de voz se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></div></main>
+<p class="local-note">Conversión local · Tus archivos se quedan en tu dispositivo. Si la instalás, abre sin conexión. El OCR y la transcripción necesitan conexión: sus motores se descargan de jsDelivr y Hugging Face, y las tipografías de Google Fonts, sin recibir tus archivos. El envío al Kobo usa BookDrop, un servicio externo.</p></div></main>
 <dialog id="toolDialog" aria-labelledby="toolDialogTitle"><div class="dialog-head"><h2 id="toolDialogTitle">Elegí una herramienta</h2><button id="closeSearch" class="btn" type="button" aria-label="Cerrar buscador">Cerrar</button></div><label class="search-label" for="toolSearch">Buscá una herramienta</label><input id="toolSearch" type="search" placeholder="Ej.: unir PDF, transcribir, rotar…" autocomplete="off"><p id="searchCount" class="note" role="status" aria-live="polite"></p><div id="searchResults" class="search-results"></div><p class="note">Marcá con ☆ las herramientas que usás más. Se guardan en este dispositivo.</p></dialog>
 
 <script type="module" src="./app.js"></script>
 <script type="module" src="./documents.js?v=usability-1"></script>
 <script type="module" src="./pdf-split.js?v=usability-1"></script>
 
-<script type="module" src="./ui.js?v=usability-1"></script><script type="module" src="./pdf-tools.js?v=usability-1"></script><script type="module" src="./pdf-edit.js?v=usability-1"></script><script type="module" src="./speech.js"></script></body></html>
+<script type="module" src="./ui.js?v=usability-1"></script><script type="module" src="./pdf-tools.js?v=usability-1"></script><script type="module" src="./pdf-edit.js?v=usability-1"></script><script type="module" src="./speech.js"></script><script type="module" src="./pwa.js"></script></body></html>
