@@ -74,3 +74,4 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:b
  .workspace summary{font-size:1rem}
  .theme-toggle{font-size:.9rem}
 }
+.lang-select{appearance:auto;cursor:pointer;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:8px 10px;font-weight:600}

@@ -1,6 +1,6 @@
 // Service worker de Cajito: permite instalarla y usarla sin conexión.
 // Al cambiar archivos de vendor/ o la lista SHELL, subí VERSION para renovar la caché.
-const VERSION = 'cajito-pwa-5';
+const VERSION = 'cajito-pwa-6';
 const SHELL_CACHE = VERSION + '-shell';
 const VENDOR_CACHE = VERSION + '-vendor';
 const RUNTIME_CACHE = 'cajito-runtime';
@@ -15,10 +15,10 @@ const SHELL = [
   'documents.js', 'doc-core.js', 'book-ocr.js', 'book-core.js',
   'pdf-tools.js', 'pdf-tools-core.js', 'pdf-edit.js', 'pdf-edit-core.js', 'pdf-split.js', 'pdf-split-core.js',
   'speech.js', 'speech-core.js', 'speech-worker.js',
-  'tool-kit.js', 'utils-core.js', 'utils.js', 'image-core.js', 'images.js', 'bg-worker.js',
-  'pdf-extra-core.js', 'pdf-extra.js', 'scan-core.js', 'scan.js', 'media-core.js', 'media.js',
+  'tool-kit.js', 'utils-core.js', 'utils.js', 'image-core.js', 'exif-core.js', 'images.js', 'bg-worker.js',
+  'pdf-extra-core.js', 'forms-core.js', 'pdf-extra.js', 'scan-core.js', 'scan.js', 'media-core.js', 'media.js',
   'share-core.js', 'share.js', 'progress.js', 'offline-core.js', 'offline.js', 'prefetch-worker.js',
-  'i18n.js', 'i18n-core.js', 'i18n-en.js'
+  'i18n.js', 'i18n-core.js', 'i18n-en.js', 'i18n-pt.js'
 ];
 
 // Librerías pesadas (unos 9 MB). Se guardan al usarlas por primera vez, o todas juntas
