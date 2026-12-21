@@ -46,6 +46,24 @@ try{
      await page.locator('#splitFile').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:fixture});
      await page.locator('#splitSize').fill('1');await page.locator('#splitGo').click();
      await page.locator('#splitResults button').filter({hasText:'Descargar parte 2'}).waitFor({timeout:30000});
+     // Herramientas nuevas que no dependen de descargas externas
+     const take=async id=>{await page.locator(id).waitFor({state:'visible',timeout:30000});const [d]=await Promise.all([page.waitForEvent('download'),page.locator(id).click()]);return readFile(await d.path());};
+     await page.evaluate(()=>location.hash='heic');await page.locator('#panel-heic').waitFor({state:'visible'});
+     await page.locator('#heicFile').setInputFiles('qa/fixtures/sample.heic');await page.locator('#heicGo').click();
+     const jpg=await take('#heicDownload');assert.equal(jpg[0],0xff,'HEIC a JPG');
+     await page.evaluate(()=>location.hash='numbers');await page.locator('#panel-numbers').waitFor({state:'visible'});
+     await page.locator('#numbersFile').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:fixture});await page.locator('#numbersGo').click();
+     assert.match((await take('#numbersDownload')).subarray(0,5).toString(),/^%PDF-/);
+     await page.evaluate(()=>location.hash='protect');await page.locator('#panel-protect').waitFor({state:'visible'});
+     await page.locator('#protectFile').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:fixture});
+     await page.locator('#protectPassword').fill('Clave-QA-1');await page.locator('#protectConfirm').fill('Clave-QA-1');await page.locator('#protectGo').click();
+     assert.ok((await take('#protectDownload')).toString('latin1').includes('/Encrypt'),'PDF protegido');
+     await page.evaluate(()=>location.hash='qr');await page.locator('#panel-qr').waitFor({state:'visible'});
+     await page.locator('#qrText').fill('https://romicaubarrere.github.io/bajamegas/');
+     assert.equal((await take('#qrPng')).subarray(1,4).toString(),'PNG');
+     await page.evaluate(()=>location.hash='zip');await page.locator('#panel-zip').waitFor({state:'visible'});
+     await page.locator('#zipFile').setInputFiles([{name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('uno')},{name:'b.txt',mimeType:'text/plain',buffer:Buffer.from('dos')}]);await page.locator('#zipGo').click();
+     assert.equal((await take('#zipDownload')).subarray(0,2).toString(),'PK');
      assert.deepEqual(errors,[]);
      console.log('PASS',name,label);
     }catch(e){failures.push(name+' '+label+': '+e.message);await page.screenshot({path:'qa-artifacts/'+name+'-'+label+'-failure.png',fullPage:true}).catch(()=>{});}
