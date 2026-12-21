@@ -26,6 +26,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y espeak-ng
       - run: node qa/chromium.mjs
       - run: node qa/pwa.mjs
+      - run: node qa/mejoras.mjs
+      - run: node qa/mobile.mjs
       - run: node qa/new-tools.mjs
         env:
           REAL_ENGINES: '1'
@@ -47,6 +49,8 @@ jobs:
       - run: npm install --save-dev --package-lock=true --save-exact playwright@1.62.1
       - run: npx playwright install --with-deps firefox webkit
       - run: node qa/cross-browser.mjs
+      - run: ENGINE=webkit node qa/mejoras.mjs
+      - run: ENGINE=webkit node qa/mobile.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
