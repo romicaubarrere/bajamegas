@@ -64,3 +64,14 @@ test('Los archivos se reparten según si la herramienta acepta uno o varios', ()
   assert.equal(inputFor('zip', [file('x.zip', 'application/zip')]).inputId, 'unzipFile');
   assert.equal(inputFor('zip', [file('x.jpg', 'image/jpeg'), file('y.pdf')]).inputId, 'zipFile');
 });
+
+test('El uso cuenta aperturas y sube las herramientas más usadas', async () => {
+  const { bumpUsage, validUsage, topUsed } = await import('../navigation-core.js');
+  let usage = {};
+  for (const id of ['merge', 'merge', 'merge', 'qr', 'qr', 'zip', 'nada']) usage = bumpUsage(usage, id);
+  assert.deepEqual(usage, { merge: 3, qr: 2, zip: 1 });
+  assert.deepEqual(topUsed(usage).map(t => t.id), ['merge', 'qr']);
+  assert.deepEqual(topUsed(usage, ['merge']).map(t => t.id), ['qr']);
+  assert.deepEqual(validUsage({ merge: -1, qr: 'x', zip: 2.5, split: 4 }), { split: 4 });
+  assert.deepEqual(validUsage(null), {});
+});
