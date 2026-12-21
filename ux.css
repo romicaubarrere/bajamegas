@@ -43,3 +43,5 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:b
 .update-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--surface,#fff);color:var(--fg,#111);border:1px solid var(--line,#ccc);box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:520px;margin:0 auto}
 .update-banner span{flex:1 1 180px;font-weight:600}
 .update-banner button{min-height:44px}
+
+.lang-select{appearance:auto;cursor:pointer;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:8px 10px;font-weight:600}

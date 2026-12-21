@@ -3,6 +3,7 @@ import { $, setDownload, clearDownload, pdfLib, pdfJS, decodeImage, canvasBlob, 
 import { pageLabel, visualToPage, visualSize, numberPosition, diagonalWatermark, diagonalFontSize, tiledPositions, signatureRect, unsupportedCharacters, stripEncryptionLeftovers } from './pdf-extra-core.js';
 import { fitSize, whiteToTransparent, opaqueBounds } from './image-core.js';
 import { formatBytes } from './utils-core.js';
+import { MAX_FIELDS, labelFields } from './forms-core.js';
 
 // Elegir un PDF: muestra nombre y habilita el botón.
 function pickPdf(id, onPick) {
@@ -232,5 +233,65 @@ $('watermarkGo').onclick = () => runPdfTool('watermark', 'Agregando la marca de 
       page.drawImage(png, { ...g.toPage(r.x, r.y), width: w, height: h, rotate: degrees(g.rotation) });
     }
     return { blob: await save(doc), name: pdfName(file.name, '-firmado'), message: 'Listo: firmaste ' + (pages.length === 1 ? 'la página ' + pageNumber : pages.length + ' páginas') + '. Revisalo antes de mandarlo.' };
+  });
+}
+
+// Completar un formulario PDF: escribir, tildar y elegir en los campos que ya trae el archivo.
+{
+  const box = $('formsFields');
+  let controls = [], loadId = 0;
+  const file = pickPdf('forms', async chosen => {
+    const id = ++loadId;
+    box.replaceChildren(); controls = []; $('formsGo').disabled = true; $('formsOptions').hidden = true;
+    if (!chosen) return;
+    $('formsStatus').textContent = 'Leyendo el formulario…';
+    try {
+      const lib = await pdfLib(), doc = await loadPdf(lib.PDFDocument, chosen);
+      if (id !== loadId) return;
+      const all = doc.getForm().getFields().filter(f => !f.isReadOnly());
+      const kind = f => f instanceof lib.PDFTextField ? 'text' : f instanceof lib.PDFCheckBox ? 'check' : f instanceof lib.PDFDropdown ? 'select' : f instanceof lib.PDFOptionList ? 'select' : f instanceof lib.PDFRadioGroup ? 'select' : null;
+      const fields = all.filter(kind), labels = labelFields(fields.map(f => f.getName()));
+      if (!fields.length) { $('formsStatus').textContent = 'Este PDF no tiene campos para completar. Si es un formulario escaneado, usá «Firmá un PDF» o imprimilo.'; return; }
+      fields.slice(0, MAX_FIELDS).forEach((field, i) => {
+        const type = kind(field), wrap = document.createElement('div'), inputId = 'formsField' + i;
+        wrap.className = 'field';
+        const label = document.createElement('label'); label.htmlFor = inputId; label.textContent = labels[i];
+        let el;
+        if (type === 'text') {
+          el = document.createElement(field.isMultiline() ? 'textarea' : 'input');
+          if (el.tagName === 'INPUT') el.type = 'text'; else el.rows = 3;
+          const max = field.getMaxLength(); if (max) el.maxLength = max;
+          el.value = field.getText() ?? '';
+        } else if (type === 'check') {
+          el = document.createElement('input'); el.type = 'checkbox'; el.checked = field.isChecked();
+          label.removeAttribute('for'); label.prepend(el, ' ');
+        } else {
+          el = document.createElement('select');
+          const none = document.createElement('option'); none.value = ''; none.textContent = 'Sin elegir'; el.appendChild(none);
+          for (const option of field.getOptions()) { const o = document.createElement('option'); o.value = o.textContent = option; el.appendChild(o); }
+          const picked = field.getSelected(); el.value = (Array.isArray(picked) ? picked[0] : picked) ?? '';
+        }
+        el.id = inputId;
+        wrap.appendChild(label); if (type !== 'check') wrap.appendChild(el);
+        box.appendChild(wrap); controls.push({ name: field.getName(), label: labels[i], type, el });
+      });
+      $('formsOptions').hidden = false; $('formsGo').disabled = false;
+      $('formsStatus').textContent = fields.length > MAX_FIELDS ? 'El formulario tiene ' + fields.length + ' campos. Se muestran los primeros ' + MAX_FIELDS + '.' : fields.length + (fields.length === 1 ? ' campo para completar.' : ' campos para completar.');
+    } catch (error) { if (id === loadId) $('formsStatus').textContent = error.message || 'No se pudo leer el formulario.'; }
+  });
+  $('formsGo').onclick = () => runPdfTool('forms', 'Completando el formulario…', async () => {
+    const lib = await pdfLib(), pdf = file(), doc = await loadPdf(lib.PDFDocument, pdf), form = doc.getForm();
+    for (const c of controls) {
+      const field = form.getField(c.name);
+      if (c.type === 'text') {
+        const bad = unsupportedCharacters(c.el.value);
+        if (bad.length) throw new Error('«' + c.label + '» tiene caracteres que el PDF no admite: ' + bad.join(' ') + '. Probá solo con letras, números y signos comunes.');
+        if (c.el.value) field.setText(c.el.value); else field.setText(undefined);
+      } else if (c.type === 'check') { if (c.el.checked) field.check(); else field.uncheck(); }
+      else if (c.el.value) field.select(c.el.value);
+      else if (field.clear) field.clear();
+    }
+    if ($('formsFlatten').checked) form.flatten();
+    return { blob: await save(doc), name: pdfName(pdf.name, '-completado'), message: $('formsFlatten').checked ? 'Listo. Los datos quedaron fijos en el PDF.' : 'Listo. Podés volver a abrirlo y seguir completándolo.' };
   });
 }

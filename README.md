@@ -54,15 +54,15 @@ El botón **⇩ Sin conexión** de la cabecera descarga de antemano lo que pesa:
 - Debajo del botón de herramientas aparecen tus favoritos (☆) y las últimas herramientas usadas. Se guarda solo qué herramientas usaste, en este dispositivo, nunca tus archivos.
 - Las tareas largas muestran una barra de progreso, además del texto de estado, y se pueden cancelar.
 - Quitar fondo y Texto de una foto aceptan varias imágenes: con varias, el fondo sale en un ZIP y los textos en un solo TXT.
-- El botón **EN / ES** cambia el idioma. El inglés se descarga solo si se elige (`i18n-en.js`). Los mensajes de error poco frecuentes que llevan datos variables y la guía del Kobo siguen en español. Al agregar texto nuevo a la página, `tests/i18n.test.js` avisa si falta su traducción.
+- El selector **ES / EN / PT** de la cabecera cambia el idioma (español, inglés o portugués de Brasil). El inglés y el portugués se descargan solo si se eligen (`i18n-en.js` y `i18n-pt.js`). Los mensajes de error poco frecuentes que llevan datos variables y la guía del Kobo siguen en español. Al agregar texto nuevo a la página, `tests/i18n.test.js` avisa si falta su traducción al inglés o al portugués.
 
 `sw.js` guarda el código propio con prioridad de red (cada versión publicada llega en la siguiente apertura) y las librerías de `vendor/` con prioridad de caché. Si cambiás algo en `vendor/` o agregás un archivo que la app carga, sumalo a las listas de `sw.js` y subí `VERSION`; `tests/pwa.test.js` avisa si falta alguno.
 
 ## Herramientas
 
 - **Convertir y PDF:** convertir documentos, unir, dividir, editar páginas, comprimir, imágenes a PDF y PDF a imágenes.
-- **Más PDF:** firmar (firma dibujada o desde una foto, ubicada tocando la página), escanear documentos con la cámara (esquinas ajustables, enderezado y mejora a color, grises o blanco y negro), poner o quitar contraseña (AES de 256 bits), numerar páginas y marca de agua.
-- **Imágenes:** comprimir y redimensionar fotos (JPG, WebP o el formato original, también desde HEIC), HEIC a JPG o PNG, texto de una foto (OCR con Tesseract) y quitar el fondo.
+- **Más PDF:** firmar (firma dibujada o desde una foto, ubicada tocando la página), escanear documentos con la cámara (esquinas ajustables, enderezado y mejora a color, grises o blanco y negro), poner o quitar contraseña (AES de 256 bits), numerar páginas, marca de agua y completar formularios (escribir, tildar y elegir en los campos que ya trae el PDF, con la opción de fijar los datos).
+- **Imágenes:** comprimir y redimensionar fotos (JPG, WebP o el formato original, también desde HEIC), HEIC a JPG o PNG, quitar los datos ocultos de las fotos (ubicación, cámara y fecha; los JPG derechos quedan idénticos), texto de una foto (OCR con Tesseract) y quitar el fondo.
 - **Audio y video:** transcribir, comprimir video, extraer el audio en MP3, recortar audio (sale en MP3) o video (se vuelve a grabar el fragmento) y video a GIF.
 - **Utilidades:** códigos QR de enlaces, textos o redes wifi (PNG y SVG) y ZIP para comprimir o abrir.
 
@@ -83,7 +83,7 @@ npm test
 npm run check
 ```
 
-Además, `node qa/mejoras.mjs` prueba compartir, accesos rápidos, progreso, descarga sin conexión e inglés, y `node qa/mobile.mjs` revisa todas las herramientas en celulares emulados (con `ENGINE=webkit`, en WebKit). Son emulaciones: no reemplazan probar en un celular real.
+Además, `node qa/mejoras.mjs` prueba compartir, accesos rápidos, progreso, descarga sin conexión, inglés y portugués, y `node qa/mobile.mjs` revisa todas las herramientas en celulares emulados (con `ENGINE=webkit`, en WebKit). Son emulaciones: no reemplazan probar en un celular real.
 
 Las pruebas cubren presupuesto de tamaño, orientación, resolución, límites de calidad y entradas inválidas. Ver `TESTING.md` para las pruebas realizadas en navegador.
 
