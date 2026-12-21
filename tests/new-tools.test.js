@@ -26,7 +26,7 @@ test('QR: wifi y SVG', async () => {
   assert.throws(() => wifiPayload({ ssid: '', password: 'x' }), /nombre de la red/);
   assert.throws(() => wifiPayload({ ssid: 'Casa', security: 'WPA' }), /contraseña/);
   const { default: qrcode } = await import('../vendor/qrcode.mjs');
-  const qr = qrcode(0, 'M'); qr.addData('https://romicaubarrere.github.io/bajamegas/'); qr.make();
+  const qr = qrcode(0, 'M'); qr.addData('https://rominacaubarrere.com/cajito/'); qr.make();
   const svg = qrSvg(qr);
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (\d+) \1"/);
   assert.ok((svg.match(/h1v1h-1z/g) || []).length > 100);

@@ -59,7 +59,7 @@ try{
      await page.locator('#protectPassword').fill('Clave-QA-1');await page.locator('#protectConfirm').fill('Clave-QA-1');await page.locator('#protectGo').click();
      assert.ok((await take('#protectDownload')).toString('latin1').includes('/Encrypt'),'PDF protegido');
      await page.evaluate(()=>location.hash='qr');await page.locator('#panel-qr').waitFor({state:'visible'});
-     await page.locator('#qrText').fill('https://romicaubarrere.github.io/bajamegas/');
+     await page.locator('#qrText').fill('https://rominacaubarrere.com/cajito/');
      assert.equal((await take('#qrPng')).subarray(1,4).toString(),'PNG');
      await page.evaluate(()=>location.hash='zip');await page.locator('#panel-zip').waitFor({state:'visible'});
      await page.locator('#zipFile').setInputFiles([{name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('uno')},{name:'b.txt',mimeType:'text/plain',buffer:Buffer.from('dos')}]);await page.locator('#zipGo').click();

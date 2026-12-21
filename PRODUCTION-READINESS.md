@@ -4,7 +4,7 @@ Estado al 19/12/2026, para el issue #2. Actualizado con el refuerzo de seguridad
 
 ## Cómo es Cajito
 
-Sitio estático en GitHub Pages (`romicaubarrere.github.io/bajamegas`), sin servidor propio, sin cuentas, sin base de datos y sin pagos. Todo el procesamiento ocurre en el navegador. Para funcionar descarga código y modelos de terceros:
+Sitio estático en GitHub Pages, publicado en `rominacaubarrere.com/cajito` (el dominio del portfolio), sin servidor propio, sin cuentas, sin base de datos y sin pagos. Todo el procesamiento ocurre en el navegador. Para funcionar descarga código y modelos de terceros:
 
 | Qué se descarga | De dónde | Cuándo |
 |---|---|---|
